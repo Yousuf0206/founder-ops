@@ -26,6 +26,14 @@ export type PublishPostView = {
   body: string;
   publishable: boolean;
   /**
+   * Why publishing to this platform is withheld on this deployment (7.1.0):
+   * the connector is finished, and the platform has not approved this app to
+   * use it on someone else's behalf yet. Null when publishing works, and also
+   * null when there is no connector at all — `publishable` covers both, and
+   * this field is what distinguishes them.
+   */
+  withheldReason: string | null;
+  /**
    * Why this post cannot be published yet, when the reason is media its
    * platform requires and the post does not have (007). Null when the post is
    * fine. The sentence comes from the registry, so the screen and the
@@ -81,7 +89,9 @@ export function PublishPost({
         </span>
         {!post.publishable && (
           <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
-            Draft only until {post.platform} publishing is live
+            {post.withheldReason
+              ? `Awaiting ${post.platform} approval — copy it out for now`
+              : `Draft only until ${post.platform} publishing is live`}
           </span>
         )}
         {post.publishable && post.mediaReason && (
@@ -100,6 +110,15 @@ export function PublishPost({
         </p>
       )}
       {state.done && <p className="mt-3 text-sm text-green-700">{state.done}</p>}
+
+      {post.withheldReason && (
+        /* The full sentence, here on the post someone is trying to send — the
+           same treatment `mediaReason` gets below, because the two are the same
+           kind of news: this post is yours to copy, and here is why. */
+        <p className="mt-3 rounded-md border border-line bg-ground p-3 text-sm text-muted">
+          {post.withheldReason}
+        </p>
+      )}
 
       {post.publishable && post.mediaReason && (
         <p className="mt-3 rounded-md border border-line bg-ground p-3 text-sm text-muted">

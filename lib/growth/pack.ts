@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import { runGeneration, writeAudit } from "@/lib/ai/run";
 import { AuthError } from "@/lib/knowledge/repo";
 import { findForbiddenViolations } from "@/lib/prompts/assemble";
-import { hasLiveConnector } from "@/lib/connectors/registry";
+import { hasLiveConnector, isPublishWithheld } from "@/lib/connectors/registry";
 import { PLATFORM_NORMS, type SocialPlatform } from "@/lib/content/platforms";
 import { hurdleSchema, type GrowthGoal, type Hurdle } from "@/lib/growth/analyze";
 
@@ -294,9 +294,16 @@ export function normalizePost(post: PackPost): PackPost {
  *
  * One expression, one source of truth, used by both the writer and the screen —
  * so "Instagram is draft-only" cannot be true in the UI and false in the data.
+ *
+ * Two different reasons land here, and keeping them in one expression is the
+ * point. A platform may have no connector at all, or it may have a finished
+ * connector whose publishing this deployment withholds because the platform has
+ * not approved the app yet (7.1.0, `PUBLISH_WITHHELD`). A founder does not care
+ * which: either way the post is theirs to copy, and the screen must not offer a
+ * button. `publishWithheldReason` is what tells them apart when it matters.
  */
 export function isPublishablePlatform(platform: string): boolean {
-  return hasLiveConnector(platform);
+  return hasLiveConnector(platform) && !isPublishWithheld(platform);
 }
 
 /** Renders a post into the `payload_json` shape content_drafts already stores. */

@@ -39,6 +39,77 @@ you expect: X needs a paid tier, and TikTok keeps an unaudited app's posts priva
 
 ---
 
+## 0b. Your own accounts, or your users'
+
+Everything below this line describes connecting **an account you control**. That is what the
+production-proof walk needs, and on three of the six platforms it works within an hour of
+registering the app.
+
+Letting a **customer** connect their own account is a different product, gated by review
+rather than by code. The connectors do not change; the app registrations do, and each gate
+runs on someone else's calendar:
+
+| Platform | Gate before a stranger can connect | Shape of it |
+|---|---|---|
+| Facebook / Instagram | **App Review + Business Verification** | Per-permission screencast, company documents. The long pole: reported 2–6 weeks, and Meta's own estimate has been up to 20 business days *per round*. Rounds happen. |
+| TikTok | **Content Posting API audit** | A demo showing the consent UX. Duration unpublished. Until it passes, posts are private, reportedly only to accounts already set to private, and reportedly for only ~5 users in 24 hours. |
+| YouTube | **OAuth verification + compliance audit** | Two separate gates. Unverified means test users only; unaudited means every upload is private. |
+| X | *None* | No review queue, so it reaches real users fastest — but it is metered per post, and a post with a link costs much more. |
+| LinkedIn | Product access per API | `w_member_social` covers the member who connects; Page posting would need Community Management access and is not built. |
+
+Two limits are **per this app**, shared across every customer, and they are the ones that
+decide what the product can promise:
+
+- **YouTube's upload quota** is per API project. Every workspace draws on one daily budget.
+- **X's per-post billing** is ours. More users means a larger invoice, not a larger allowance.
+
+The other two scale per end user: Instagram allows 100 API posts per account per 24 hours,
+and TikTok caps a creator at roughly 15 a day across every Direct Post client they use.
+
+Figures in this section come from third-party 2026 write-ups rather than from the platforms,
+and these terms change monthly. Confirm each in the platform's own console before submitting
+anything or quoting a limit to a customer.
+
+---
+
+## 0c. Shipping a network before its audit — `PUBLISH_WITHHELD`
+
+Two of these networks cannot be offered to a user before their audit lands, and not because
+they are slow: **TikTok and YouTube force an unaudited app's posts private.** TikTok says so
+in an error code. YouTube says nothing — the upload returns 200, a real video id and a watch
+URL that only the channel owner can open. Ship that to a user and the product reports a
+success they cannot find, which is the one thing 006's honest-absence section and the 7.0.0
+self-audit both exist to stop.
+
+Deleting the connector would also prevent it, and would be worse: the code is right, its
+tests pass, and all of it would have to come back. So publishing is withheld by
+configuration instead:
+
+```bash
+PUBLISH_WITHHELD=youtube,tiktok
+```
+
+What that does, per post:
+
+- The Results card says **"Copy only — awaiting youtube approval"** instead of claiming
+  there is no connector, because there is one.
+- The Publish screen offers **no Approve and no Publish button**, and prints the reason —
+  the private-upload trap, named — on the post itself.
+- `executePublishJob()` refuses the platform before spending a token, so a job enqueued
+  earlier, an auto-mode rule or a scheduled post whose cron run lands after the flag flips
+  cannot slip through. The screens are the courtesy; this is the guarantee.
+- Connecting still works. The row says *publishing withheld* and offers **Connect anyway**,
+  so an account is in place for the day the audit clears and the connector stays testable
+  with your own account.
+- `/api/health` reports `publish.withheld: ["youtube","tiktok"]`. Needed, because
+  `publish.youtube: true` and withheld are both true at once — keys set, deliberately off.
+
+**Leave it unset while you run the proof walk.** The walk has to publish to prove anything,
+and you can recognise a private post for what it is. Set it before a stranger touches an
+unaudited network. Clearing one name is then the whole release for that network.
+
+---
+
 ## LinkedIn (live since 002)
 
 - App with **Sign In with LinkedIn using OpenID Connect** and **Share on LinkedIn**.
@@ -84,9 +155,16 @@ Everything above, plus:
 - Scopes: `tweet.read`, `tweet.write`, `users.read`, `offline.access`. The last one is what
   buys a refresh token — without it the connection dies after about two hours and every
   scheduled post afterwards fails.
-- **Posting requires a paid tier.** The free tier authenticates perfectly and then refuses
-  `POST /2/tweets` with a 403. The connector reports that in those words rather than as a
-  generic refusal, because it is otherwise a day of debugging.
+- **Posting requires paid access, and it is now metered per post.** The free tier
+  authenticates perfectly and then refuses `POST /2/tweets` with a 403; the connector reports
+  that in those words rather than as a generic refusal, because it is otherwise a day of
+  debugging.
+- **Check the price of a link post before you build on this.** As of late 2026 the legacy
+  fixed tiers (Basic at $200/month, Pro at $5,000) are reported closed to new signups, with
+  pay-per-use the default: roughly **$0.015 per post, and roughly $0.20 when the post carries
+  a link**. A growth tool posts links, so the common case is the expensive one, and the bill
+  is ours rather than the customer's. Verify the current rates on X's own pricing page —
+  these figures come from third-party write-ups, not from X.
 - One post per publish, never a thread: a thread would be several writes where the cap
   reserved one, and a half-sent thread when the second call fails.
 
@@ -132,11 +210,27 @@ Everything above, plus:
   `app/api/ops/cron/publish-due/route.ts` first.
 - The pack's YouTube title is used as the video title (YouTube allows 100 characters), the
   approved body becomes the description, and hashtags become tags.
-- **Quota:** 100 uploads per day per project, and each upload costs one. A quota refusal is
-  reported as a project quota rather than as a rejected video.
+- **Quota: per *project*, not per user — so every workspace shares one daily budget.** With
+  one customer that is invisible; with fifty it is the binding constraint on the product, and
+  it is the number to check before promising scheduled video to anyone.
+- **The size of that budget is genuinely unsettled, so read it from the Cloud Console rather
+  than from here.** The long-standing documented figure is 10,000 units a day with
+  `videos.insert` costing 1,600, which is **about 6 uploads a day**. Several 2026 write-ups say
+  uploads moved into a separate bucket of **100 calls a day**. Both numbers are in circulation
+  and this file previously asserted the second as fact. Google's quota page for the project is
+  the only authority. A quota refusal is reported as a project quota rather than as a rejected
+  video.
 - Until the OAuth consent screen is **verified**, only the test users listed on the app can
   connect. Google's access token lasts an hour, so the connector always asks for offline
   access and forces the consent screen, which is what guarantees a refresh token.
+- **Until the API project passes YouTube's compliance audit, every upload is forced to
+  private.** This is a second, separate gate from OAuth verification, and it applies to API
+  projects created after 28 July 2020 — which is all of them now. The connector asks for
+  `public`; an unaudited project gets private anyway, and **YouTube does not tell you**: the
+  upload returns 200 with a real video id and a working watch URL that only the channel owner
+  can open. TikTok has the same rule and at least names it in an error code; YouTube's is
+  silent, which makes it read as a bug in this product. The audit is requested through the
+  YouTube API Services quota-extension / compliance form, takes weeks, and can be refused.
 - The video's privacy is `public` and its category is *People & Blogs*. Nothing in a growth
   pack describes a category, so that is a stated default rather than a guess dressed up as
   data. `selfDeclaredMadeForKids` is deliberately not set: it is a legal declaration about

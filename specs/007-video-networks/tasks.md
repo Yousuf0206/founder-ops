@@ -8,6 +8,8 @@ Status vocabulary, as in 004, 005 and 006 — merged code is not done:
 - `[x]` **verified** — code in place *and* observed working on production.
 - `[~]` **code complete** — in the repo and reasoned through, awaiting production proof.
 - `[ ]` **open** — not implemented.
+- `[-]` **deferred** — not being attempted now, by decision, with the reason named. Distinct
+  from open: nothing is missing and nobody is waiting on it.
 - `[owner]` — needs the owner at the keyboard (an app, an account, a video, a real post).
 
 Baseline: 2026-11-16, on top of `8115b98`. **Nothing here is verified.** Both connectors are
@@ -149,23 +151,57 @@ real platform. The API contracts were read from TikTok's and Google's own refere
 Nothing above is done until these pass. All need the owner;
 `docs/production-proof.md` is the step-by-step walk.
 
-- [ ] **T-7.1** `[owner]` Set `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`,
-  `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` on Vercel **Production**, add both redirect
-  URLs, verify the media domain in the TikTok app, and add yourself as a Google test user.
-- [ ] **T-7.2** `[owner]` SC-01: connect a TikTok account; the confirmation names it.
+**Scope decision, 2026-11-28.** TikTok is deferred. The owner is proving Instagram, YouTube
+and X first, which means Facebook too — Instagram cannot be connected without a Page, so the
+Meta app serves both and the Facebook tasks come nearly free. Deferring TikTok needs no code
+change: `platformConfigured("tiktok")` is false without `TIKTOK_CLIENT_KEY`, and the
+connections page shows the row with its hint rather than hiding it (T-1.5). `PACK_PLATFORMS`
+stays all six, so packs still write TikTok scripts — which was always the point of writing
+for a network before it can publish.
+
+**Consequence worth stating:** this phase can no longer be *closed*, only closed per network.
+Four of the ten items below are deferred, and the phase stays open until TikTok is picked up.
+
+### YouTube
+
+- [ ] **T-7.1a** `[owner]` Set `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` on Vercel
+  **Production**, add the redirect URL, enable YouTube Data API v3, and add yourself as a
+  test user on the consent screen.
 - [ ] **T-7.3** `[owner]` SC-02: connect a YouTube channel; the confirmation names it.
-- [ ] **T-7.4** `[owner]` SC-03/SC-04: publish one TikTok post with an image and one with a
-  video; confirm each exists in the TikTok app (private, pre-audit).
 - [ ] **T-7.5** `[owner]` SC-06: publish one YouTube video; open the watch permalink.
-- [ ] **T-7.6** `[owner]` SC-05/SC-07: confirm on screen that a TikTok post with no media
-  and a YouTube post with no video are refused **before** approval.
-- [ ] **T-7.7** `[owner]` SC-09: schedule a TikTok and a YouTube post more than two hours
-  out and confirm both publish — the refresh path, which no unit test can prove.
-- [ ] **T-7.8** `[owner]` SC-10: confirm an unverified media domain reports the
-  verification step by name.
+  **Expect it to be private** until the API project passes YouTube's compliance audit, which
+  is a separate gate from OAuth verification and is not reported by the API — see
+  `docs/connectors.md`. A private video here is a pass, not a failure.
+- [ ] **T-7.6a** `[owner]` SC-07: confirm on screen that a YouTube post with no video is
+  refused **before** approval.
+- [ ] **T-7.7a** `[owner]` SC-09: schedule a YouTube post more than two hours out and
+  confirm it publishes — the refresh path, which no unit test can prove.
+- [ ] **T-7.11** `[owner]` ➕ Read the project's real `videos.insert` quota from the Google
+  Cloud Console and record the number. This file and `docs/connectors.md` have both asserted
+  100 uploads a day; the long-standing documented cost of 1,600 units against a 10,000-unit
+  pool says about 6. It is per *project*, shared by every workspace, so it is the ceiling on
+  what scheduled video can promise a customer.
+
+### Cross-network
+
 - [ ] **T-7.9** `[owner]` SC-08: with several networks connected, confirm each post went to
-  its own network.
-- [ ] **T-7.10** `[owner]` SC-12: run a pack and confirm all six networks appear.
+  its own network. Four connected networks prove this as well as six.
+- [ ] **T-7.10** `[owner]` SC-12: run a pack and confirm all six networks appear — passes
+  with nothing connected, because the pack writes copy regardless.
+
+### Deferred with TikTok (2026-11-28)
+
+- [-] **T-7.1b** `[owner]` Set `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, add the redirect
+  URL, and verify the media domain in the TikTok app.
+- [-] **T-7.2** `[owner]` SC-01: connect a TikTok account; the confirmation names it.
+- [-] **T-7.4** `[owner]` SC-03/SC-04: publish one TikTok post with an image and one with a
+  video; confirm each exists in the TikTok app (private, pre-audit).
+- [-] **T-7.6b** `[owner]` SC-05: confirm on screen that a TikTok post with no media is
+  refused **before** approval.
+- [-] **T-7.7b** `[owner]` SC-09: schedule a TikTok post more than two hours out and confirm
+  it publishes.
+- [-] **T-7.8** `[owner]` SC-10: confirm an unverified media domain reports the
+  verification step by name.
 
 ## Carried over, still open
 

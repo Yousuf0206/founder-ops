@@ -10,6 +10,7 @@ import {
   hasRequiredMedia,
   LIVE_PUBLISH_PLATFORMS,
   mediaRequirementReason,
+  publishWithheldReason,
 } from "@/lib/connectors/registry";
 import type { PublishJobStatus } from "@/lib/publish/state";
 import { PublishPost, type PublishPostView } from "./publish-post";
@@ -167,6 +168,9 @@ export default async function InstantPublishPage({
       status: draft.status,
       body: previewBody(draft.payload_json),
       publishable: isPublishablePlatform(draft.platform),
+      // 7.1.0 — see the registry. Null unless this deployment withholds the
+      // platform, so the screen can say which kind of "not yet" this is.
+      withheldReason: publishWithheldReason(draft.platform),
       mediaReason: mediaReady ? null : mediaRequirementReason(draft.platform),
     };
   });

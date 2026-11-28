@@ -25,6 +25,13 @@ export type PackPostView = {
   hashtags: string[];
   angle: string;
   publishable: boolean;
+  /**
+   * Why publishing is withheld on this deployment, when it is (7.1.0). Null
+   * either when publishing works or when the platform has no connector at all —
+   * those are different sentences and `publishable` alone cannot tell them
+   * apart.
+   */
+  withheldReason: string | null;
   /** Media fields this platform can actually use (007, lib/connectors/registry). */
   acceptsImage: boolean;
   acceptsVideo: boolean;
@@ -55,9 +62,13 @@ export function PackPost({ post }: { post: PackPostView }) {
           </span>
           {!post.publishable && (
             /* Stated where it matters rather than discovered at the publish
-               step. lib/connectors/registry.ts is what decides it. */
+               step. lib/connectors/registry.ts is what decides it — and which
+               of the two reasons to give, because "no connector" and "waiting
+               on the platform to approve us" are not the same admission. */
             <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
-              Copy only — no publish connector for this network
+              {post.withheldReason
+                ? `Copy only — awaiting ${post.platform} approval`
+                : "Copy only — no publish connector for this network"}
             </span>
           )}
           {post.publishable && post.mediaReason && (

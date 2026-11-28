@@ -267,6 +267,13 @@ export async function publishToYouTube(
         // `selfDeclaredMadeForKids` is deliberately not set: it is a legal
         // declaration about the content's audience that belongs to the person
         // publishing, not to this code, so the channel's own setting applies.
+        //
+        // `public` is a request, not a guarantee. An API project that has not
+        // passed YouTube's compliance audit has every upload forced to private,
+        // and YouTube does not say so: it answers 200 with a video id and the
+        // privacy we asked for silently overridden. There is no flag that
+        // detects this, so it is stated on the connections page and in
+        // docs/connectors.md instead of being discovered on a live launch.
         status: { privacyStatus: "public" },
       }),
     });

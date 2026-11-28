@@ -153,3 +153,75 @@ export function mediaRequirementReason(platform: string): string | null {
       return "TikTok posts carry media — add a public video URL, or an image URL for a photo post. Without either, copy the script and record it yourself.";
   }
 }
+
+/**
+ * Platforms whose publishing is WITHHELD on this deployment (7.1.0).
+ *
+ * The gap this closes: a connector can be finished, correct, and still unfit to
+ * offer a stranger, because the platform has not approved the app yet. TikTok
+ * and YouTube both force an unaudited app's posts private — TikTok says so in
+ * an error code, YouTube says nothing at all and returns a 200 with a real
+ * video id. Shipping either one to users before its audit clears means the
+ * product reports a success the user cannot see, which is the exact failure
+ * 006's "honest absence" section and 7.0.0 R10 exist to prevent.
+ *
+ * Deleting the connector would also work and is worse: the code is right, the
+ * tests pass, and it would all have to come back. So the platform stays on
+ * `LIVE_PUBLISH_PLATFORMS` — the connector exists — and publishing is withheld
+ * by configuration until the audit lands. Clearing one name from an env var is
+ * the whole release.
+ *
+ * Read from `PUBLISH_WITHHELD`, a comma-separated list of platform names:
+ *
+ *     PUBLISH_WITHHELD=youtube,tiktok
+ *
+ * Unset or empty withholds nothing, which is what a local checkout and the
+ * owner's own proof walk want: the walk has to publish to prove the connector,
+ * and the owner can see a private post for what it is.
+ */
+const WITHHELD_ENV = "PUBLISH_WITHHELD";
+
+type Env = Record<string, string | undefined>;
+
+export function publishWithheldPlatforms(env: Env = process.env): readonly string[] {
+  return (env[WITHHELD_ENV] ?? "")
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Whether this deployment withholds publishing for a platform. */
+export function isPublishWithheld(platform: string, env: Env = process.env): boolean {
+  return publishWithheldPlatforms(env).includes(platform.trim().toLowerCase());
+}
+
+/**
+ * Why publishing is withheld, in the words shown to whoever is holding the post.
+ *
+ * Per-platform where the reason is specific and worth naming, because "pending
+ * approval" tells a founder nothing about what to expect. Written here, once,
+ * for the same reason `mediaRequirementReason` is: the badge, the card and the
+ * connector's refusal must say the same thing rather than three near-misses.
+ *
+ * Null when nothing is withheld — the caller's cue that there is no banner to
+ * show, exactly as `mediaRequirementReason` returns null for a platform that
+ * needs no media.
+ */
+export function publishWithheldReason(platform: string, env: Env = process.env): string | null {
+  const key = platform.trim().toLowerCase();
+  if (!isPublishWithheld(key, env)) return null;
+
+  switch (key) {
+    case "youtube":
+      return "YouTube publishing is switched off here until Google audits this app. An unaudited project has every upload forced to private — the upload would report success and the video would be visible to nobody — so we withhold it rather than report a post that nobody can see. Copy the title and description and upload the video yourself in the meantime.";
+    case "tiktok":
+      return "TikTok publishing is switched off here until TikTok audits this app. An unaudited app's posts are private whatever privacy we ask for, so a post sent now would succeed and stay invisible. Copy the script and post it from the TikTok app in the meantime.";
+    case "instagram":
+    case "facebook":
+      return "Publishing to this network is switched off here until Meta's App Review approves this app for posting on your behalf. Copy the post and publish it yourself in the meantime.";
+    case "x":
+      return "X publishing is switched off here. Copy the post and publish it yourself in the meantime.";
+    default:
+      return `Publishing to ${key} is switched off here until the platform approves this app. Copy the post and publish it yourself in the meantime.`;
+  }
+}

@@ -5,7 +5,13 @@ import { getOpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { hurdleSchema, type Hurdle } from "@/lib/growth/analyze";
 import { packAngleSchema, isPublishablePlatform, type PackAngle } from "@/lib/growth/pack";
-import { acceptsImage, acceptsVideo, hasRequiredMedia, mediaRequirementReason } from "@/lib/connectors/registry";
+import {
+  acceptsImage,
+  acceptsVideo,
+  hasRequiredMedia,
+  mediaRequirementReason,
+  publishWithheldReason,
+} from "@/lib/connectors/registry";
 import { GeneratePack } from "./generate-pack";
 import { PackPost, type PackPostView } from "./pack-post";
 import { ResultsTabs } from "./results-tabs";
@@ -94,6 +100,12 @@ function toView(draft: DraftRow): PackPostView {
       : [],
     angle: str("angle"),
     publishable: isPublishablePlatform(draft.platform),
+    // 7.1.0: when `publishable` is false, which of the two reasons it is. A
+    // platform with no connector and a platform whose publishing is withheld
+    // pending the platform's own approval both land on copy-only, and the card
+    // must not call the second one "no connector" — the connector is right
+    // there, finished and tested.
+    withheldReason: publishWithheldReason(draft.platform),
     // 007: what this platform will take, and whether this post has it. The
     // card shows only the fields its own platform can use.
     acceptsImage: acceptsImage(draft.platform),

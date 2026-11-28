@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { configuredModel, isProviderConfigured } from "@/lib/ai/provider";
 import { createSupabaseAdminClient } from "@/lib/db/server";
+import { publishWithheldPlatforms } from "@/lib/connectors/registry";
 
 /**
  * GET /api/health — the configuration signal (004 T-5.2).
@@ -156,6 +157,17 @@ export async function GET() {
       youtube: Boolean(process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET),
       tokenSealing: Boolean(process.env.CONNECTOR_TOKEN_KEY),
       cron: Boolean(process.env.CRON_SECRET),
+      /*
+       * Platforms whose publishing this deployment withholds (7.1.0,
+       * PUBLISH_WITHHELD) — a finished connector held back because the platform
+       * has not approved the app to post on a user's behalf yet.
+       *
+       * Reported because it is the one thing above that a key check cannot
+       * show: `youtube: true` and `withheld: ["youtube"]` are both true at once
+       * and mean "configured, deliberately switched off". Without this line an
+       * owner reading the endpoint would conclude YouTube was live.
+       */
+      withheld: publishWithheldPlatforms(),
     },
     // Vercel sets this; locally it is absent. Lets the owner tell which build
     // answered without reading the dashboard.
