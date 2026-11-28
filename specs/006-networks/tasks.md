@@ -131,10 +131,16 @@ prerequisite at all, which is why it is first.
   the login screen and the ops footer. `/privacy#deletion` is the anchor Meta is given as its
   *Data Deletion Instructions URL*; the YouTube Terms, Google Privacy Policy and
   `myaccount.google.com/permissions` links are conditions of YouTube API Services.
-- [ ] **T-7.2** `[owner]` Fill `LEGAL_ENTITY` and `LEGAL_CONTACT` in `lib/legal/entity.ts`,
-  and make the contact mailbox actually receive mail. Until then both pages carry a banner
-  saying they are unfinished, and `/api/health` reports `legal.ready: false`. Meta has
-  rejected apps over a contact address that bounced.
+- [~] **T-7.2** Filled 2026-11-29: `LEGAL_ENTITY` is **PanjatanTech** and `LEGAL_CONTACT` is
+  the company address on `panjatantech.com`. Both pages dropped the unfinished banner and
+  `/api/health` reports `legal.ready: true`. `LEGAL_ADDRESS` is available and empty, so the
+  pages omit a postal address until there is one to publish.
+- [ ] **T-7.2a** `[owner]` ➕ Prove the mailbox: send a mail to the published address from
+  outside and read it. Code cannot check this, and Meta has rejected apps over a contact
+  address that bounced. Do it before T-7.6.
+- [ ] **T-7.2b** `[owner]` ➕ Confirm whether the registered name carries a suffix —
+  `(Pvt) Ltd`, `SMC-Private Limited`. Business Verification compares the policy against the
+  incorporation documents, and a mismatch there is a rejection rather than a correction.
 - [ ] **T-7.3** `[owner]` Start Meta **Business Verification**. Longest pole, zero
   prerequisites — it can run while everything else is still being built.
 - [ ] **T-7.4** `[owner]` Confirm the Instagram publishing permission's current name

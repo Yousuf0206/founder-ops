@@ -27,10 +27,10 @@ export const SITE_URL = "https://lumo-ops.vercel.app";
  * The entity accountable for the data — the "data controller", in the words
  * Meta's and Google's forms use.
  *
- * Placeholder until the registered name is settled. `legalGaps()` reports it
- * and the pages say so out loud rather than quietly showing a blank.
+ * If this ever becomes a placeholder again, `legalGaps()` reports it and the
+ * pages say so out loud rather than quietly showing a blank.
  */
-export const LEGAL_ENTITY = "<registered company name>";
+export const LEGAL_ENTITY = "PanjatanTech";
 
 /**
  * The public contact for privacy questions, data requests and deletion.
@@ -39,7 +39,18 @@ export const LEGAL_ENTITY = "<registered company name>";
  * submitted. Meta has rejected apps over a contact address that bounced, and
  * it is also the address a user with a deletion request has to reach.
  */
-export const LEGAL_CONTACT = "<privacy contact address>";
+export const LEGAL_CONTACT = "muhammad.yousuf@panjatantech.com";
+
+/**
+ * A postal address for the company, if there is one to publish.
+ *
+ * Optional, and empty means the pages simply omit it — so this is not in
+ * `REQUIRED` and never raises a gap. It is worth filling: a controller with a
+ * findable address reads as a real company to a reviewer, and several privacy
+ * regimes expect one in the policy. A phone number deliberately has no slot
+ * here; neither review asks for one, and publishing it only attracts callers.
+ */
+export const LEGAL_ADDRESS = "";
 
 /** Governing law for the terms, and the courts that hear a dispute. */
 export const JURISDICTION = "Pakistan";

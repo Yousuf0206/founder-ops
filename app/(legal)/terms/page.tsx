@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   EFFECTIVE_DATE,
   JURISDICTION,
+  LEGAL_ADDRESS,
   LEGAL_CONTACT,
   LEGAL_ENTITY,
   PRODUCT_NAME,
@@ -275,6 +276,7 @@ export default function TermsPage() {
         <p>
           {LEGAL_ENTITY}, {JURISDICTION} — {LEGAL_CONTACT}.
         </p>
+        {LEGAL_ADDRESS.length > 0 && <p className="whitespace-pre-line">{LEGAL_ADDRESS}</p>}
       </Section>
     </article>
   );
