@@ -70,6 +70,22 @@ Figures in this section come from third-party 2026 write-ups rather than from th
 and these terms change monthly. Confirm each in the platform's own console before submitting
 anything or quoting a limit to a customer.
 
+**What every one of those gates asks for first** is a public privacy policy and terms URL.
+They are `/privacy` and `/terms` — outside every session check, so a reviewer with no account
+can read them (006 T-7.1). Three details in them are not editorial:
+
+- `/privacy#deletion` is what goes in Meta's **Data Deletion Instructions URL** field. The
+  anchor is load-bearing; renaming the section breaks the URL Meta has on file.
+- The YouTube Terms link, Google's Privacy Policy link and
+  `myaccount.google.com/permissions` are each required of an app using YouTube API Services.
+- The contact address must receive mail before anything is submitted. Meta has rejected apps
+  over one that bounced.
+
+Both pages read the company name and that address from `lib/legal/entity.ts`. While either is
+unfilled, the pages say so in a banner and `/api/health` reports `legal.ready: false` —
+submitting with the placeholders showing would put `<registered company name>` in front of a
+reviewer.
+
 ---
 
 ## 0c. Shipping a network before its audit — `PUBLISH_WITHHELD`

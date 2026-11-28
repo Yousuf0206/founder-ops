@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { configuredModel, isProviderConfigured } from "@/lib/ai/provider";
 import { createSupabaseAdminClient } from "@/lib/db/server";
 import { publishWithheldPlatforms } from "@/lib/connectors/registry";
+import { legalGaps } from "@/lib/legal/entity";
 
 /**
  * GET /api/health — the configuration signal (004 T-5.2).
@@ -168,6 +169,20 @@ export async function GET() {
        * owner reading the endpoint would conclude YouTube was live.
        */
       withheld: publishWithheldPlatforms(),
+    },
+    /*
+     * Whether /privacy and /terms are finished (006 T-7.1).
+     *
+     * Deliberately NOT counted against `ok`: an unfilled company name does not
+     * break the loop, and a health check that goes red for it would train an
+     * owner to ignore red. It is here because the four app reviews all fetch
+     * those URLs, and the failure mode is a page that renders perfectly while
+     * naming `<registered company name>` — invisible from the outside unless
+     * someone reads it, which is precisely what a reviewer does.
+     */
+    legal: {
+      ready: legalGaps().length === 0,
+      ...(legalGaps().length > 0 ? { unfilled: legalGaps().map((gap) => gap.field) } : {}),
     },
     // Vercel sets this; locally it is absent. Lets the owner tell which build
     // answered without reading the dashboard.

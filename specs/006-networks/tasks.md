@@ -116,6 +116,37 @@ T-6.2 and T-6.5 come nearly free once the Page exists. YouTube is 007 Phase 7.
 - [ ] **T-6.9** `[owner]` SC-07: with two networks connected, confirm each post went to its
   own network.
 
+## Phase 7 — Review gates (shared with 007)
+
+Added 2026-11-29. Every network above except X requires the platform's own review before it
+will publish on a stranger's behalf, and all four reviews refuse to start without a public
+privacy policy and terms URL. So this phase is not about connectors — it is the paperwork
+that decides whether the connectors are allowed to run for anyone but the owner.
+
+The dependency order is **prove → film → submit**: a screencast needs a working connection,
+so these cannot all be parallel. Meta Business Verification is the exception and has no
+prerequisite at all, which is why it is first.
+
+- [~] **T-7.1** `/privacy` and `/terms`, public and outside every session check, linked from
+  the login screen and the ops footer. `/privacy#deletion` is the anchor Meta is given as its
+  *Data Deletion Instructions URL*; the YouTube Terms, Google Privacy Policy and
+  `myaccount.google.com/permissions` links are conditions of YouTube API Services.
+- [ ] **T-7.2** `[owner]` Fill `LEGAL_ENTITY` and `LEGAL_CONTACT` in `lib/legal/entity.ts`,
+  and make the contact mailbox actually receive mail. Until then both pages carry a banner
+  saying they are unfinished, and `/api/health` reports `legal.ready: false`. Meta has
+  rejected apps over a contact address that bounced.
+- [ ] **T-7.3** `[owner]` Start Meta **Business Verification**. Longest pole, zero
+  prerequisites — it can run while everything else is still being built.
+- [ ] **T-7.4** `[owner]` Confirm the Instagram publishing permission's current name
+  (`instagram_content_publish` vs `instagram_business_content_publish`) before submitting,
+  since a submission naming the wrong scope is rejected rather than corrected.
+- [ ] **T-7.5** `[owner]` Audit the Results card's privacy default against TikTok's audit
+  criteria before submitting that one — a dropdown defaulting to public has reportedly failed
+  an audit on its own.
+- [ ] **T-7.6** `[owner]` Submit, in whatever order the proofs land: Meta App Review,
+  Google's OAuth verification **and** its separate compliance audit, TikTok's Content Posting
+  audit. Clear each network's name from `PUBLISH_WITHHELD` only when its approval is in hand.
+
 ## Carried over from 005, still open
 
 - [ ] **NFR-01** The simple path on a real phone.

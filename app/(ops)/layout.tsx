@@ -132,8 +132,19 @@ export default async function OpsLayout({
       </div>
 
       <footer className="border-t border-line py-4 text-xs text-muted">
-        Publishes only to accounts this workspace connected, under its publish mode, after the
-        claim check and daily cap. Leads are never contacted automatically.
+        <p>
+          Publishes only to accounts this workspace connected, under its publish mode, after the
+          claim check and daily cap. Leads are never contacted automatically.
+        </p>
+        <p className="mt-2">
+          <Link href="/privacy" className="underline">
+            Privacy
+          </Link>
+          {" · "}
+          <Link href="/terms" className="underline">
+            Terms
+          </Link>
+        </p>
       </footer>
     </div>
   );

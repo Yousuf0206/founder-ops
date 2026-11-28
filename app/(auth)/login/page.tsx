@@ -232,6 +232,25 @@ export default async function LoginPage({
           {signingUp ? "Sign in" : "Create an account"}
         </a>
       </p>
+
+      {/*
+        The only public screen in the app, so it is where both legal documents
+        have to be reachable from. Meta, Google, TikTok and X each check that
+        the URLs they were given are actually findable by a person who lands on
+        the product, and a reviewer with no account sees this page and nothing
+        else.
+      */}
+      <p className="mt-8 border-t border-line pt-4 text-xs text-muted">
+        By continuing you agree to the{" "}
+        <a href="/terms" className="underline">
+          terms of service
+        </a>{" "}
+        and the{" "}
+        <a href="/privacy" className="underline">
+          privacy policy
+        </a>
+        .
+      </p>
     </div>
   );
 }
