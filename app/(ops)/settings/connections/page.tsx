@@ -4,7 +4,7 @@ import { isOwner } from "@/lib/auth/session";
 import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { platformConfigured } from "@/lib/connectors/configured";
-import { LIVE_PUBLISH_PLATFORMS } from "@/lib/connectors/registry";
+import { LIVE_PUBLISH_PLATFORMS, publishWithheldReason } from "@/lib/connectors/registry";
 import { PLATFORM_LABELS, SOCIAL_PLATFORMS } from "@/lib/content/platforms";
 import { disconnectAccountAction, setAccountAutoAction } from "./actions";
 
@@ -23,16 +23,23 @@ type AccountRow = {
  * What an owner should know about a platform BEFORE they connect it (007).
  *
  * Each of these is a fact that otherwise shows up as a mystery after the first
- * post: a caption with no image is refused, a TikTok post from an unaudited app
- * is invisible, a YouTube post needs a file. Saying them here costs three lines
- * and saves a support conversation each.
+ * post: a caption with no image is refused, a post from an unaudited TikTok or
+ * YouTube app is invisible, a YouTube post needs a file. Saying them here costs
+ * three lines and saves a support conversation each.
+ *
+ * TikTok and YouTube both force an unaudited app's posts private, and the two
+ * refusals look nothing alike from the outside: TikTok says so in an error code,
+ * while YouTube accepts the upload, answers 200, and quietly overrides the
+ * privacy we asked for. The second is the one that reads as a bug in this
+ * product, so it is said here before anyone connects.
  */
 const PLATFORM_CAVEATS: Record<string, string> = {
   instagram: "needs an image URL on each post, and a professional account linked to the Page",
-  x: "posting needs a paid X API tier",
+  x: "posting needs paid X API access, and X bills per post — more for a post carrying a link",
   tiktok:
     "needs a video or image URL on each post, from a domain verified in your TikTok app — and posts stay private until TikTok audits the app",
-  youtube: "needs a video URL on each post; YouTube has no API for text posts",
+  youtube:
+    "needs a video URL on each post; YouTube has no API for text posts — and uploads stay private until Google audits the API project, whatever privacy we ask for",
 };
 
 export default async function ConnectionsPage({
@@ -146,14 +153,41 @@ export default async function ConnectionsPage({
             {SOCIAL_PLATFORMS.map((platform) => {
               const live = (LIVE_PUBLISH_PLATFORMS as readonly string[]).includes(platform);
               const ready = live && keyConfigured && platformConfigured(platform);
+              const withheld = publishWithheldReason(platform);
               const caveat = PLATFORM_CAVEATS[platform];
               return (
                 <li key={platform} className="flex items-center justify-between gap-4 text-sm">
                   <span>
                     {PLATFORM_LABELS[platform]}
-                    {caveat && <span className="ml-2 text-xs text-muted">{caveat}</span>}
+                    {withheld ? (
+                      <span className="ml-2 text-xs text-amber-800">{withheld}</span>
+                    ) : (
+                      caveat && <span className="ml-2 text-xs text-muted">{caveat}</span>
+                    )}
                   </span>
-                  {ready ? (
+                  {withheld ? (
+                    /*
+                     * Withheld publishing still offers Connect (7.1.0).
+                     *
+                     * The alternative — hiding the button until the audit lands
+                     * — would mean every owner has to come back and connect on
+                     * the day it clears, and would hide a connector that works
+                     * well enough to be worth testing with your own account.
+                     * So the account connects, the posts stay copy-only, and
+                     * the row says which it is.
+                     */
+                    <span className="flex shrink-0 items-center gap-2">
+                      <span className="text-xs text-amber-800">publishing withheld</span>
+                      {ready && (
+                        <a
+                          href={`/api/ops/connections/${platform}`}
+                          className="rounded-md border border-line px-3 py-1.5 text-xs font-medium"
+                        >
+                          Connect anyway
+                        </a>
+                      )}
+                    </span>
+                  ) : ready ? (
                     // A plain anchor: this starts a redirect flow and must never be prefetched.
                     <a
                       href={`/api/ops/connections/${platform}`}

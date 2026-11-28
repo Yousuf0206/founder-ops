@@ -2,6 +2,7 @@ import "server-only";
 
 import { contentPayloadSchema, type ContentPayload } from "@/lib/ai/content";
 import { ConnectorError } from "@/lib/connectors/errors";
+import { publishWithheldReason } from "@/lib/connectors/registry";
 import { publishToLinkedIn } from "@/lib/connectors/linkedin/publish";
 import { publishToFacebookPage, publishToInstagram } from "@/lib/connectors/meta/publish";
 import { publishToTikTok } from "@/lib/connectors/tiktok/publish";
@@ -51,6 +52,24 @@ type PublishInput = { accessToken: string; externalAccountId: string; payload: C
  * so a row stored for one platform cannot quietly publish through another.
  */
 async function publishVia(platform: string, input: PublishInput) {
+  /*
+   * Publishing withheld by configuration (7.1.0) is refused here, before any
+   * token is spent and before any platform call.
+   *
+   * The screens already hide the buttons — `isPublishablePlatform` is false for
+   * a withheld platform, so no Approve and no Publish appear. This is the other
+   * half of that pair, and it is the half that is a guarantee rather than a
+   * courtesy: a job enqueued before the platform was withheld, an auto-mode
+   * rule, a scheduled post whose cron run comes after the flag flips, or a
+   * direct call all arrive here. A withheld platform that published on any of
+   * those paths would be the bug this whole mechanism exists to prevent.
+   *
+   * `misconfigured` is the right kind: it is our side, it is fixed by changing
+   * an env var, and `rejected` would wrongly blame the platform.
+   */
+  const withheld = publishWithheldReason(platform);
+  if (withheld) throw new ConnectorError("misconfigured", withheld);
+
   switch (platform) {
     case "linkedin":
       return publishToLinkedIn({

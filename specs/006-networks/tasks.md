@@ -91,8 +91,19 @@ the real platform. The honest summary is that the path exists and has never been
 
 Nothing above is done until these pass. All need the owner.
 
+**Scope note, 2026-11-28.** Every task in this phase is in scope: the owner is proving
+Instagram, YouTube and X first, and this phase is exactly Instagram, Facebook and X. Facebook
+is not optional here even though it was not asked for — an Instagram professional account can
+only be reached through a Page the connecting user manages, so one Meta app serves both and
+T-6.2 and T-6.5 come nearly free once the Page exists. YouTube is 007 Phase 7.
+
 - [ ] **T-6.1** `[owner]` Set `META_APP_ID`, `META_APP_SECRET`, `X_CLIENT_ID`,
   `X_CLIENT_SECRET` on Vercel **Production**, and add all three redirect URLs to the apps.
+- [ ] **T-6.1a** `[owner]` ➕ Settle X's cost **before** T-6.7, because it can stop this
+  phase outright. The legacy fixed tiers are reported closed to new signups and access is
+  metered per post — roughly $0.015, and roughly $0.20 when the post carries a link. This
+  product posts links. Confirm the current rates on X's pricing page and decide whether X
+  stays a publish target or reverts to copy-only; `docs/connectors.md` has the detail.
 - [ ] **T-6.2** `[owner]` SC-01: connect a Facebook Page; the confirmation names the Page.
 - [ ] **T-6.3** `[owner]` SC-02: connect the Instagram professional account linked to it.
 - [ ] **T-6.4** `[owner]` SC-03: connect X, PKCE end to end.
