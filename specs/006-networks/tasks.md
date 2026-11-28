@@ -133,14 +133,14 @@ prerequisite at all, which is why it is first.
   `myaccount.google.com/permissions` links are conditions of YouTube API Services.
 - [~] **T-7.2** Filled 2026-11-29: `LEGAL_ENTITY` is **PanjatanTech** and `LEGAL_CONTACT` is
   the company address on `panjatantech.com`. Both pages dropped the unfinished banner and
-  `/api/health` reports `legal.ready: true`. `LEGAL_ADDRESS` is available and empty, so the
-  pages omit a postal address until there is one to publish.
+  `/api/health` reports `legal.ready: true`. `LEGAL_ADDRESS` now carries the Karachi office
+  address, so both contact sections print it.
 - [ ] **T-7.2a** `[owner]` ➕ Prove the mailbox: send a mail to the published address from
   outside and read it. Code cannot check this, and Meta has rejected apps over a contact
   address that bounced. Do it before T-7.6.
-- [ ] **T-7.2b** `[owner]` ➕ Confirm whether the registered name carries a suffix —
-  `(Pvt) Ltd`, `SMC-Private Limited`. Business Verification compares the policy against the
-  incorporation documents, and a mismatch there is a rejection rather than a correction.
+- [x] **T-7.2b** Confirmed 2026-11-29 by the owner: the registered name is **PanjatanTech**
+  with no suffix, which is what both pages already said. Business Verification compares the
+  policy against the incorporation documents, so this had to be asked rather than assumed.
 - [ ] **T-7.3** `[owner]` Start Meta **Business Verification**. Longest pole, zero
   prerequisites — it can run while everything else is still being built.
 - [ ] **T-7.4** `[owner]` Confirm the Instagram publishing permission's current name

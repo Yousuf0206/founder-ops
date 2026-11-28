@@ -42,15 +42,25 @@ export const LEGAL_ENTITY = "PanjatanTech";
 export const LEGAL_CONTACT = "muhammad.yousuf@panjatantech.com";
 
 /**
- * A postal address for the company, if there is one to publish.
+ * The company's postal address, rendered under the contact section of both
+ * pages.
  *
- * Optional, and empty means the pages simply omit it — so this is not in
- * `REQUIRED` and never raises a gap. It is worth filling: a controller with a
+ * Optional by design — empty means the pages simply omit it, which is why it is
+ * not in `REQUIRED` and never raises a gap. Filled because a controller with a
  * findable address reads as a real company to a reviewer, and several privacy
- * regimes expect one in the policy. A phone number deliberately has no slot
- * here; neither review asks for one, and publishing it only attracts callers.
+ * regimes expect one in the policy.
+ *
+ * Line breaks are meaningful: both pages render it with `whitespace-pre-line`,
+ * so it reads as a postal address rather than one long sentence. A phone number
+ * deliberately has no slot here; no review asks for one, and publishing it
+ * attracts callers rather than reviewers.
  */
-export const LEGAL_ADDRESS = "";
+export const LEGAL_ADDRESS = [
+  "House # A-201, 2nd Floor,",
+  "KDA Officers Housing Society,",
+  "Near National Stadium,",
+  "Karachi, Pakistan",
+].join("\n");
 
 /** Governing law for the terms, and the courts that hear a dispute. */
 export const JURISDICTION = "Pakistan";
