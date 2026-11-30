@@ -46,6 +46,7 @@ const PRIVACY = "app/(legal)/privacy/page.tsx";
 const TERMS = "app/(legal)/terms/page.tsx";
 const LAYOUT = "app/(legal)/layout.tsx";
 const LOGIN = "app/(auth)/login/page.tsx";
+const AUTH_SHELL = "app/(auth)/auth-shell.tsx";
 
 describe("legalGaps — is the document finished", () => {
   it("reports a field that is still a placeholder", () => {
@@ -161,9 +162,17 @@ describe("both pages are reachable by a reviewer with no account", () => {
     expect(read(LAYOUT)).toMatch(/robots:\s*\{\s*index:\s*true/);
   });
 
-  it("is linked from the one public screen in the app", () => {
-    const login = read(LOGIN);
-    expect(login).toContain('href="/privacy"');
-    expect(login).toContain('href="/terms"');
+  it("is linked from every screen a signed-out visitor can reach", () => {
+    // The links live in the shell rather than in /login itself, because
+    // /forgot-password and /reset-password are public too and a reviewer can
+    // land on any of them. Asserting on the shell also means the three pages
+    // cannot drift apart.
+    const shell = read(AUTH_SHELL);
+    expect(shell).toContain('href="/privacy"');
+    expect(shell).toContain('href="/terms"');
+
+    for (const path of [LOGIN, "app/(auth)/forgot-password/page.tsx"]) {
+      expect(read(path), path).toMatch(/<AuthShell>/);
+    }
   });
 });

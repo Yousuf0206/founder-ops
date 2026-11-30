@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/db/server";
@@ -8,6 +9,9 @@ import {
   safeNextPath,
   signInSchema,
 } from "@/lib/validation/auth";
+
+import { PasswordInput, SubmitButton } from "../auth-controls";
+import { AuthCard, AuthShell, Field, FormError, inputClass } from "../auth-shell";
 
 /**
  * Login and sign-up (T0.5). Email + password — no email round trip, so it works
@@ -128,130 +132,147 @@ export default async function LoginPage({
   const signingUp = params.mode === "signup";
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
-      <h1 className="text-lg font-semibold tracking-tight">Lumo Grow</h1>
-
+    <AuthShell>
       {/*
         The logged-out value prop (004 T-1.1, SC-09). Until this existed, the
         only thing a visitor could learn from production was that it has a
-        password field. Three bullets, no screenshots, no marketing page: the
-        point is that someone who has never heard of this can tell in ten
-        seconds what it does.
+        password field. The words are unchanged; what changed is where they sit.
+
+        The promise is above the card, where someone who has never heard of this
+        reads it first. The three specifics are below it, because a returning
+        user wants the password field — and when the pitch sat above the form,
+        the form was under the fold on a laptop for everyone who already knew
+        what the product was.
 
         It deliberately promises nothing it cannot do: there is no demo without
         an account (constitution R3 — analyze burns AI credits), so the copy
         says "sign in" rather than "try it".
       */}
-      <p className="mt-2 text-sm text-fg">
+      <p className="mb-6 text-center text-[15px] leading-relaxed text-fg">
         Paste your product URL. Get the growth hurdles holding it back, and the posts that
         answer them.
       </p>
-      <ul className="mt-3 flex flex-col gap-1.5 text-sm text-muted">
-        <li>· A ranked read of what is blocking signups, from your own public pages.</li>
-        <li>· A content pack — angles and ready-to-edit posts — built from that read.</li>
-        <li>· Publish to a channel you connect, after you approve the words.</li>
-      </ul>
-      <p className="mt-3 text-xs text-muted">
-        {signingUp
-          ? "Create an account to run your first analysis."
-          : "Sign in to run your first analysis."}
-      </p>
 
-      {params.error && (
-        <p role="alert" className="mt-6 text-sm text-red-600">
-          {params.error}
+      <AuthCard
+        title={signingUp ? "Create your account" : "Sign in"}
+        subtitle={
+          signingUp
+            ? "Create an account to run your first analysis."
+            : "Sign in to run your first analysis."
+        }
+      >
+        <FormError message={params.error} />
+
+        <form action={signInWithGoogle} className="mt-5">
+          <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="mode" value={signingUp ? "signup" : "signin"} />
+          <SubmitButton variant="secondary" pendingLabel="Opening Google…">
+            <GoogleIcon />
+            {signingUp ? "Sign up with Google" : "Continue with Google"}
+          </SubmitButton>
+        </form>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-muted">
+          <span className="h-px flex-1 bg-line" />
+          or use email
+          <span className="h-px flex-1 bg-line" />
+        </div>
+
+        <form action={signingUp ? createAccount : signIn} className="flex flex-col gap-4">
+          <input type="hidden" name="next" value={next} />
+
+          <Field label="Email" htmlFor="email">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoFocus
+              autoComplete="email"
+              className={inputClass}
+              placeholder="you@example.com"
+            />
+          </Field>
+
+          <Field
+            label="Password"
+            htmlFor="password"
+            hint={
+              signingUp ? (
+                <span className="text-xs text-muted">At least 8 characters</span>
+              ) : (
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-muted underline underline-offset-2 hover:text-fg"
+                >
+                  Forgot password?
+                </Link>
+              )
+            }
+          >
+            <PasswordInput
+              id="password"
+              autoComplete={signingUp ? "new-password" : "current-password"}
+              minLength={signingUp ? 8 : undefined}
+            />
+          </Field>
+
+          <SubmitButton pendingLabel={signingUp ? "Creating account…" : "Signing in…"}>
+            {signingUp ? "Create account" : "Sign in"}
+          </SubmitButton>
+        </form>
+
+        <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+          {signingUp ? "Already have an account? " : "New to Lumo Grow? "}
+          <Link
+            href={loginUrl(next, signingUp ? "signin" : "signup")}
+            className="font-medium text-ink underline underline-offset-2"
+          >
+            {signingUp ? "Sign in" : "Create an account"}
+          </Link>
         </p>
-      )}
+      </AuthCard>
 
-      <form action={signInWithGoogle} className="mt-6">
-        <input type="hidden" name="next" value={next} />
-        <input type="hidden" name="mode" value={signingUp ? "signup" : "signin"} />
-        <button
-          type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-ground"
-        >
-          <GoogleIcon />
-          {signingUp ? "Sign up with Google" : "Continue with Google"}
-        </button>
-      </form>
+      <ul className="mt-6 flex flex-col gap-2.5 text-sm text-muted">
+        {[
+          "A ranked read of what is blocking signups, from your own public pages.",
+          "A content pack — angles and ready-to-edit posts — built from that read.",
+          "Publish to a channel you connect, after you approve the words.",
+        ].map((item) => (
+          <li key={item} className="flex gap-2.5">
+            <Check />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </AuthShell>
+  );
+}
 
-      <div className="mt-6 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-line" />
-        or use email
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <form action={signingUp ? createAccount : signIn} className="mt-6 flex flex-col gap-3">
-        <input type="hidden" name="next" value={next} />
-        <label className="text-sm" htmlFor="email">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
-          placeholder="you@example.com"
-        />
-        <label className="text-sm" htmlFor="password">
-          Password
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={signingUp ? 8 : undefined}
-          maxLength={72}
-          autoComplete={signingUp ? "new-password" : "current-password"}
-          className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
-        />
-        {signingUp ? (
-          <p className="text-xs text-muted">At least 8 characters.</p>
-        ) : (
-          <a href="/forgot-password" className="self-end text-xs text-muted underline">
-            Forgot password?
-          </a>
-        )}
-        <button
-          type="submit"
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
-        >
-          {signingUp ? "Create account" : "Sign in"}
-        </button>
-      </form>
-
-      <p className="mt-6 text-sm text-muted">
-        {signingUp ? "Already have an account? " : "New to Lumo Grow? "}
-        <a
-          href={loginUrl(next, signingUp ? "signin" : "signup")}
-          className="font-medium text-ink underline"
-        >
-          {signingUp ? "Sign in" : "Create an account"}
-        </a>
-      </p>
-
-      {/*
-        The only public screen in the app, so it is where both legal documents
-        have to be reachable from. Meta, Google, TikTok and X each check that
-        the URLs they were given are actually findable by a person who lands on
-        the product, and a reviewer with no account sees this page and nothing
-        else.
-      */}
-      <p className="mt-8 border-t border-line pt-4 text-xs text-muted">
-        By continuing you agree to the{" "}
-        <a href="/terms" className="underline">
-          terms of service
-        </a>{" "}
-        and the{" "}
-        <a href="/privacy" className="underline">
-          privacy policy
-        </a>
-        .
-      </p>
-    </div>
+/**
+ * The list markers were typed middots ("· ") inside list items, so a screen
+ * reader read the character aloud on every line and the glyph sat in the text
+ * flow rather than beside it. A real marker, hidden from assistive tech, says
+ * the same thing to the eye and nothing to the ear.
+ */
+function Check() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      className="mt-0.5 shrink-0 text-accent"
+    >
+      <path
+        d="M3.5 8.5l3 3 6-7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

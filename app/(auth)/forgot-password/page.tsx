@@ -7,6 +7,9 @@ import { sendPasswordResetEmail } from "@/lib/email/password-reset";
 import { trustedSiteOrigin } from "@/lib/http/origin";
 import { firstIssue, forgotPasswordSchema } from "@/lib/validation/auth";
 
+import { SubmitButton } from "../auth-controls";
+import { AuthCard, AuthShell, Field, FormError, inputClass } from "../auth-shell";
+
 /**
  * Forgot password: emails a reset link. The link lands on /auth/callback,
  * which signs the user in with a recovery session and forwards to
@@ -65,54 +68,51 @@ export default async function ForgotPasswordPage({
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
-      <h1 className="text-lg font-semibold tracking-tight">Reset your password</h1>
-
-      {params.sent ? (
-        <div className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm">
-          If an account exists for that email, a reset link is on its way. You can open it
-          on any device. It expires in one hour.
-        </div>
-      ) : (
-        <>
-          <p className="mt-1 text-sm text-muted">
-            Enter your account email and we&apos;ll send you a link to set a new password.
+    <AuthShell>
+      <AuthCard
+        title="Reset your password"
+        subtitle={
+          params.sent
+            ? undefined
+            : "Enter your account email and we'll send you a link to set a new password."
+        }
+      >
+        {params.sent ? (
+          <p className="mt-5 rounded-lg border border-line bg-ground p-4 text-sm">
+            If an account exists for that email, a reset link is on its way. You can open it
+            on any device. It expires in one hour.
           </p>
+        ) : (
+          <>
+            <FormError message={params.error} />
 
-          {params.error && (
-            <p role="alert" className="mt-6 text-sm text-red-600">
-              {params.error}
-            </p>
-          )}
+            <form action={sendResetLink} className="mt-5 flex flex-col gap-4">
+              <Field label="Email" htmlFor="email">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  autoFocus
+                  autoComplete="email"
+                  className={inputClass}
+                  placeholder="you@example.com"
+                />
+              </Field>
+              <SubmitButton pendingLabel="Sending…">Send reset link</SubmitButton>
+            </form>
+          </>
+        )}
 
-          <form action={sendResetLink} className="mt-6 flex flex-col gap-3">
-            <label className="text-sm" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
-              placeholder="you@example.com"
-            />
-            <button
-              type="submit"
-              className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
-            >
-              Send reset link
-            </button>
-          </form>
-        </>
-      )}
-
-      <p className="mt-6 text-sm text-muted">
-        <Link href="/login" className="font-medium text-ink underline">
-          Back to sign in
-        </Link>
-      </p>
-    </div>
+        <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+          <Link
+            href="/login"
+            className="font-medium text-ink underline underline-offset-2"
+          >
+            Back to sign in
+          </Link>
+        </p>
+      </AuthCard>
+    </AuthShell>
   );
 }
