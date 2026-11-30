@@ -99,11 +99,16 @@ T-6.2 and T-6.5 come nearly free once the Page exists. YouTube is 007 Phase 7.
 
 - [ ] **T-6.1** `[owner]` Set `META_APP_ID`, `META_APP_SECRET`, `X_CLIENT_ID`,
   `X_CLIENT_SECRET` on Vercel **Production**, and add all three redirect URLs to the apps.
-- [ ] **T-6.1a** `[owner]` ➕ Settle X's cost **before** T-6.7, because it can stop this
-  phase outright. The legacy fixed tiers are reported closed to new signups and access is
-  metered per post — roughly $0.015, and roughly $0.20 when the post carries a link. This
-  product posts links. Confirm the current rates on X's pricing page and decide whether X
-  stays a publish target or reverts to copy-only; `docs/connectors.md` has the detail.
+- [~] **T-6.1a** Rates confirmed 2026-11-29 against X's own docs, not third-party
+  write-ups: pay-per-usage with **no subscription tiers**, `Post: Create` **$0.015** and
+  `Post: Create (with URL)` **$0.200** per request. The $20 "free credits" is a one-off
+  promotion. `docs/connectors.md` carries the table and the source.
+- [ ] **T-6.1b** `[owner]` ➕ The decision half of T-6.1a, which is not a research question:
+  at $0.200 a link post, does X stay a publish target, revert to copy-only, or publish
+  without the link (see the note below)? Needed **before** T-6.7 spends anything.
+- [ ] **T-6.1c** `[owner]` ➕ Set a per-billing-cycle spending cap in X's Developer Console
+  before the first publish. The docs describe one that blocks requests when reached; without
+  it, an auto-mode rule or a retry loop is an open invoice.
 - [ ] **T-6.2** `[owner]` SC-01: connect a Facebook Page; the confirmation names the Page.
 - [ ] **T-6.3** `[owner]` SC-02: connect the Instagram professional account linked to it.
 - [ ] **T-6.4** `[owner]` SC-03: connect X, PKCE end to end.

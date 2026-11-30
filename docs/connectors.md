@@ -175,12 +175,35 @@ Everything above, plus:
   authenticates perfectly and then refuses `POST /2/tweets` with a 403; the connector reports
   that in those words rather than as a generic refusal, because it is otherwise a day of
   debugging.
-- **Check the price of a link post before you build on this.** As of late 2026 the legacy
-  fixed tiers (Basic at $200/month, Pro at $5,000) are reported closed to new signups, with
-  pay-per-use the default: roughly **$0.015 per post, and roughly $0.20 when the post carries
-  a link**. A growth tool posts links, so the common case is the expensive one, and the bill
-  is ours rather than the customer's. Verify the current rates on X's own pricing page —
-  these figures come from third-party write-ups, not from X.
+- **A link post costs about 13× a plain one.** Confirmed 2026-11-29 against X's own
+  documentation at `docs.x.com/x-api/getting-started/pricing`, which no longer lists any
+  subscription tier: *"The X API uses pay-per-usage pricing. No subscriptions — pay only for
+  what you use."* Its write table gives:
+
+  | Operation | Price |
+  |---|---|
+  | Post: Create | **$0.015** per request |
+  | Post: Create (with URL) | **$0.200** per request |
+  | Posts: Read | $0.005 per resource |
+
+  A growth tool posts links, so the common case is the expensive one — and the bill is ours,
+  not the customer's. Roughly 100 link posts is $20.
+
+  Three things that follow, and matter more than the rate itself:
+
+  - **There is no free allowance to fall back on.** The docs offer a one-off *"$20 in free X
+    API credits"* after a first card and credit purchase. That is a promotion, not a tier.
+    Third-party write-ups say the old write-only free tier (~500 posts a month) closed to new
+    developers on 2026-02-06; X's own pages do not say so either way.
+  - **Set a spending cap in the Developer Console.** The docs describe a per-billing-cycle
+    maximum that blocks requests once reached, and auto-recharge that tops up from a saved
+    card. Without a cap, a publish loop is an open invoice.
+  - **The docs do not say how a URL is detected**, so assume any post carrying one is billed
+    at $0.200 rather than hoping a shortener or a trailing link is treated differently.
+
+  `developer.x.com/en/products/x-api` returned HTTP 402 and could not be read, so whether any
+  fixed tier still exists for existing customers is unconfirmed. Prices are stated as subject
+  to change; the Console is the authority.
 - One post per publish, never a thread: a thread would be several writes where the cap
   reserved one, and a half-sent thread when the second call fails.
 
