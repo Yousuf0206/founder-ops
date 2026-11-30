@@ -6,9 +6,9 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import type { ResearchOutput } from "@/lib/ai/research";
 
 const LABEL_STYLE: Record<string, string> = {
-  Fact: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  Inference: "bg-blue-50 text-blue-800 border-blue-200",
-  Hypothesis: "bg-amber-50 text-amber-800 border-amber-200",
+  Fact: "bg-success-soft text-success border-success-line",
+  Inference: "bg-info-soft text-info border-info-line",
+  Hypothesis: "bg-warn-soft text-warn border-warn-line",
 };
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
@@ -38,7 +38,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </p>
 
       {report.status === "failed" ? (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm">
+        <div className="mt-6 rounded-lg border border-danger-line bg-danger-soft p-4 text-sm">
           <p className="font-medium">This run failed.</p>
           <p className="mt-1 text-muted">{report.error}</p>
         </div>

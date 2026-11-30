@@ -201,12 +201,12 @@ export default async function InstantPublishPage({
       </div>
 
       {params.error && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
+        <p role="alert" className="mt-4 text-sm text-danger">
           {params.error}
         </p>
       )}
       {params.connected && (
-        <p className="mt-4 text-sm text-green-700">Connected {params.connected}.</p>
+        <p className="mt-4 text-sm text-success">Connected {params.connected}.</p>
       )}
 
       {/* 1 — the channel. Nothing can ship without one, so it comes first. */}
@@ -258,7 +258,7 @@ export default async function InstantPublishPage({
                   <a
                     key={platform}
                     href={`/api/ops/connections/${platform}?from=instant`}
-                    className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+                    className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
                   >
                     Connect {platformLabel(platform)}
                   </a>

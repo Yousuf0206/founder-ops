@@ -177,11 +177,11 @@ export function ModesForm({
         </p>
       </fieldset>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.done && <p className="text-sm text-emerald-700">{state.done}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      {state.done && <p className="text-sm text-success">{state.done}</p>}
 
       <div>
-        <button type="submit" className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white">
+        <button type="submit" className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent">
           Save publishing controls
         </button>
       </div>

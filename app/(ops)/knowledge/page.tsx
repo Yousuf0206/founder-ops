@@ -27,7 +27,7 @@ export default async function KnowledgePage() {
         {writer && (
           <Link
             href="/knowledge/new"
-            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
           >
             New doc
           </Link>
@@ -78,7 +78,7 @@ function ClaimSummary({
   // until one exists (Constitution III), so say so plainly.
   if (!claimSet) {
     return (
-      <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4">
+      <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4">
         <h2 className="text-sm font-medium">No claim set yet</h2>
         <p className="mt-1 text-sm text-muted">
           Research and content generation will refuse to run until this workspace has approved

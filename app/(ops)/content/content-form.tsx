@@ -17,7 +17,7 @@ export function ContentForm({
 
   if (disabled) {
     return (
-      <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+      <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4 text-sm">
         {disabled}
       </div>
     );
@@ -59,7 +59,7 @@ export function ContentForm({
       <Field label="Audience" name="audience" placeholder="Parents of matric students" />
       <Field label="Tone" name="tone" placeholder="Warm, plain, no hype" />
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
 
       <p className="text-xs text-muted">
         Drafts land in the approvals queue. Nothing is published until a draft is approved and
@@ -110,7 +110,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? "Drafting… (up to 60s)" : "Draft assets"}
     </button>

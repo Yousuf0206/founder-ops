@@ -65,7 +65,7 @@ export function PackPost({ post }: { post: PackPostView }) {
                step. lib/connectors/registry.ts is what decides it — and which
                of the two reasons to give, because "no connector" and "waiting
                on the platform to approve us" are not the same admission. */
-            <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+            <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
               {post.withheldReason
                 ? `Copy only — awaiting ${post.platform} approval`
                 : "Copy only — no publish connector for this network"}
@@ -76,7 +76,7 @@ export function PackPost({ post }: { post: PackPostView }) {
                have no endpoint that publishes words alone. Saying so here, on
                the post, is the difference between a founder adding a URL and a
                founder meeting a platform refusal after approving. */
-            <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+            <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
               {post.acceptsVideo && !post.acceptsImage
                 ? "Needs a video to publish"
                 : post.acceptsVideo
@@ -157,7 +157,7 @@ export function PackPost({ post }: { post: PackPostView }) {
           )}
 
           {state.error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger">
               {state.error}
             </p>
           )}
@@ -226,7 +226,7 @@ function Save({ onSaved }: { onSaved: () => void }) {
           // revalidates, so the saved text is what re-renders underneath.
           if (!pending) setTimeout(onSaved, 0);
         }}
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
       >
         {pending ? "Saving…" : "Save"}
       </button>

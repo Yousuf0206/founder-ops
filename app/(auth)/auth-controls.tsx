@@ -37,7 +37,7 @@ export function SubmitButton({
     "flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
   const look =
     variant === "primary"
-      ? "bg-accent text-white hover:bg-accent-strong"
+      ? "bg-accent text-on-accent hover:bg-accent-strong"
       : "border border-line bg-surface hover:bg-ground";
 
   return (

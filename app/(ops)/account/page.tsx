@@ -53,11 +53,11 @@ export default async function AccountPage({
         <h2 className="text-sm font-medium">Change password</h2>
 
         {params.error && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 text-sm text-danger">
             {params.error}
           </p>
         )}
-        {params.done && <p className="mt-3 text-sm text-green-700">Password updated.</p>}
+        {params.done && <p className="mt-3 text-sm text-success">Password updated.</p>}
 
         <form action={changePassword} className="mt-3 flex flex-col gap-3">
           <label className="text-sm" htmlFor="current">
@@ -100,7 +100,7 @@ export default async function AccountPage({
           />
           <button
             type="submit"
-            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
           >
             Update password
           </button>

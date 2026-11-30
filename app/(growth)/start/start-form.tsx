@@ -85,7 +85,7 @@ export function StartForm() {
       )}
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}
@@ -103,7 +103,7 @@ function Submit() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 sm:w-auto"
+        className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Reading your site…" : "Find my growth hurdles"}
       </button>

@@ -48,7 +48,7 @@ function Submit({ label, pendingLabel }: { label: string; pendingLabel: string }
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? pendingLabel : label}
     </button>
@@ -88,14 +88,14 @@ export function PublishPost({
           {post.platform}
         </span>
         {!post.publishable && (
-          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+          <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
             {post.withheldReason
               ? `Awaiting ${post.platform} approval — copy it out for now`
               : `Draft only until ${post.platform} publishing is live`}
           </span>
         )}
         {post.publishable && post.mediaReason && (
-          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+          <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
             Needs media before it can be sent
           </span>
         )}
@@ -105,11 +105,11 @@ export function PublishPost({
       <p className="mt-2 whitespace-pre-line text-sm text-muted">{post.body}</p>
 
       {state.error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {state.error}
         </p>
       )}
-      {state.done && <p className="mt-3 text-sm text-green-700">{state.done}</p>}
+      {state.done && <p className="mt-3 text-sm text-success">{state.done}</p>}
 
       {post.withheldReason && (
         /* The full sentence, here on the post someone is trying to send — the

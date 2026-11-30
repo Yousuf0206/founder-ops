@@ -98,8 +98,8 @@ export function PublishPanel({
         it posts.
       </p>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.done && <p className="text-sm text-emerald-700">{state.done}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      {state.done && <p className="text-sm text-success">{state.done}</p>}
 
       <div>
         <Submit when={when} />
@@ -114,7 +114,7 @@ function Submit({ when }: { when: "now" | "schedule" }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? "Working…" : when === "now" ? "Publish now" : "Schedule"}
     </button>

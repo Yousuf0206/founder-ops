@@ -131,7 +131,7 @@ export default async function StrategyPage({
                 <div className="mt-3 flex items-center gap-3">
                   <Link
                     href={`/content?idea=${idea.id}`}
-                    className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white"
+                    className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent"
                   >
                     Draft assets
                   </Link>

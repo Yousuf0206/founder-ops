@@ -10,7 +10,7 @@ export function AnalyzeForm({ disabled, defaultUrl }: { disabled?: string; defau
 
   if (disabled) {
     return (
-      <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+      <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4 text-sm">
         {disabled}
       </div>
     );
@@ -38,7 +38,7 @@ export function AnalyzeForm({ disabled, defaultUrl }: { disabled?: string; defau
         />
       </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
 
       <div>
         <Submit />
@@ -53,7 +53,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? "Analysing… (up to 60s)" : "Analyse page"}
     </button>

@@ -87,7 +87,7 @@ export function DraftBanner() {
   return (
     <div
       role="status"
-      className="mt-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+      className="mt-6 rounded-md border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn"
     >
       <p className="font-medium">This document is not finished.</p>
       <p className="mt-1">

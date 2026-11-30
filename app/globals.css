@@ -1,13 +1,23 @@
 @import "tailwindcss";
 
 /*
- * One token set, referenced by every utility in the app.
+ * One token set, referenced by every utility in the app. Nothing outside this
+ * file names a colour.
  *
- * `fg` exists because five places already used `text-fg` / `hover:text-fg`
- * before it was defined. Tailwind v4 is CSS-first with no config file, so an
- * undefined token generates no class at all: those elements silently kept the
- * inherited colour and every one of those hover states did nothing. Defining it
- * is the fix; it is the full-strength foreground, which `ink` also is.
+ * Two rules it exists to enforce:
+ *
+ *   1. `fg` is defined. Five places used `text-fg` / `hover:text-fg` before it
+ *      was. Tailwind v4 is CSS-first with no config file, so an undefined token
+ *      generates no class at all: those elements silently kept the inherited
+ *      colour and every one of those hover states did nothing. A missing token
+ *      fails the way a typo in a class name fails — silently — which is why
+ *      `npm run check:tokens` now reads this block and fails the build instead.
+ *
+ *   2. The status colours are named by meaning, not by hue. They were
+ *      `text-red-600` in 31 places, `bg-amber-50` in 20, and so on — fixed
+ *      light-mode values that cannot follow a theme. `danger`, `warn`,
+ *      `success` and `info` each have a text colour, a tinted panel (`-soft`)
+ *      and a border (`-line`), and all three flip below.
  */
 @theme {
   --color-ink: #14181f;
@@ -16,13 +26,89 @@
   --color-line: #e4e7ec;
   --color-surface: #ffffff;
   --color-ground: #f8f9fb;
+
   --color-accent: #2b5cd9;
   --color-accent-strong: #1f47ad;
-  /* Error text and its tinted panel. Previously `text-red-600` in 32 places —
-     a raw palette value in a codebase that otherwise names its colours. */
+  /* Text and icons that sit ON the accent. A token rather than `text-white`,
+     because in dark mode the accent is light and this has to become dark. */
+  --color-on-accent: #ffffff;
+
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
-  --color-danger-line: #fda29b;
+  --color-danger-line: #fecdca;
+
+  --color-warn: #92400e;
+  --color-warn-soft: #fffbeb;
+  --color-warn-line: #fcd34d;
+
+  --color-success: #15803d;
+  --color-success-soft: #ecfdf5;
+  --color-success-line: #a7f3d0;
+
+  --color-info: #1e40af;
+  --color-info-soft: #eff6ff;
+  --color-info-line: #bfdbfe;
+
+  /* Work that is waiting on a clock rather than on a person: scheduled and
+     queued posts. Distinct from `info`, which means it already happened. */
+  --color-pending: #5b21b6;
+  --color-pending-soft: #f5f3ff;
+  --color-pending-line: #ddd6fe;
+}
+
+/*
+ * Dark mode follows the operating system. There is no toggle: a toggle needs a
+ * stored preference and a server render that already knows it, or the page
+ * flashes the wrong theme on every load. The media query has neither problem.
+ *
+ * `color-scheme` is what makes the native parts follow — scrollbars, the
+ * caret, date pickers, and the autofill background Chrome paints over inputs,
+ * which stays pale yellow-white and unreadable without it.
+ *
+ * Tailwind emits @theme inside a cascade layer; this block is unlayered, so it
+ * wins regardless of order.
+ */
+:root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-ink: #e8ecf4;
+    --color-fg: #e8ecf4;
+    --color-muted: #97a1b4;
+    --color-line: #27303d;
+    --color-surface: #141a24;
+    --color-ground: #0b0f17;
+
+    /* Light enough to read as text and as a border on a dark ground, which is
+       why the text on it inverts rather than staying white. */
+    --color-accent: #7aa2ff;
+    --color-accent-strong: #9ab7ff;
+    --color-on-accent: #0b0f17;
+
+    --color-danger: #ff9b92;
+    --color-danger-soft: #2a1613;
+    --color-danger-line: #5c2a24;
+
+    --color-warn: #f5c15a;
+    --color-warn-soft: #251c0e;
+    --color-warn-line: #4d3a16;
+
+    --color-success: #6ee7a0;
+    --color-success-soft: #0e2219;
+    --color-success-line: #1f4a35;
+
+    --color-info: #9cc0ff;
+    --color-info-soft: #121c2e;
+    --color-info-line: #273a5c;
+
+    --color-pending: #c4b5fd;
+    --color-pending-soft: #1c1630;
+    --color-pending-line: #3b2f63;
+  }
 }
 
 html,

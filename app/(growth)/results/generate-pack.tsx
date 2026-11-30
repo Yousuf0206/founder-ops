@@ -19,7 +19,7 @@ export function GeneratePack({ label = "Write my posts" }: { label?: string }) {
     <form action={formAction} className="flex flex-col gap-2">
       <Submit label={label} />
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}
@@ -35,7 +35,7 @@ function Submit({ label }: { label: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 sm:w-auto"
+        className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Writing your posts…" : label}
       </button>

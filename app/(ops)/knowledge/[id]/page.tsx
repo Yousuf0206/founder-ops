@@ -30,7 +30,7 @@ export default async function DocPage({ params }: { params: Promise<{ id: string
             <input type="hidden" name="id" value={doc.id} />
             <button
               type="submit"
-              className="text-sm text-red-600 hover:underline"
+              className="text-sm text-danger hover:underline"
             >
               Delete this document
             </button>

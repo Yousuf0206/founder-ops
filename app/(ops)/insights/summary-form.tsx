@@ -9,7 +9,7 @@ export function SummaryForm({ disabled }: { disabled?: string }) {
   const [state, formAction] = useActionState<InsightsState, FormData>(generateSummaryAction, {});
 
   if (disabled) {
-    return <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{disabled}</p>;
+    return <p className="mt-3 rounded-lg border border-warn-line bg-warn-soft p-3 text-sm">{disabled}</p>;
   }
 
   return (
@@ -17,8 +17,8 @@ export function SummaryForm({ disabled }: { disabled?: string }) {
       <div>
         <Submit />
       </div>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.done && <p className="text-sm text-emerald-700">{state.done}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      {state.done && <p className="text-sm text-success">{state.done}</p>}
     </form>
   );
 }
@@ -29,7 +29,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? "Reviewing posts… (up to 60s)" : "Summarise what worked"}
     </button>

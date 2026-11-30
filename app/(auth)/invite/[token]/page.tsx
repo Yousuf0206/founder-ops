@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 
 import { createSupabaseServerClient } from "@/lib/db/server";
 
+import { AuthCard, AuthShell } from "../../auth-shell";
+
 /**
  * Invitation redemption (T0.10, FR-Q-007).
  *
@@ -33,14 +35,22 @@ export default async function AcceptInvitePage({
 
   if (error) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
-        <h1 className="text-lg font-semibold">This invitation cannot be used</h1>
-        <p className="mt-2 text-sm text-muted">{error.message}</p>
-        <p className="mt-4 text-sm text-muted">
-          You are signed in as {user.email}. If the invitation was sent to a different address,
-          sign out and sign in with that one.
-        </p>
-      </div>
+      <AuthShell>
+        <AuthCard title="This invitation cannot be used" subtitle={error.message}>
+          <p className="mt-5 rounded-lg border border-line bg-ground p-4 text-sm text-muted">
+            You are signed in as {user.email}. If the invitation was sent to a different
+            address, sign out and sign in with that one.
+          </p>
+          <form action="/auth/sign-out" method="post" className="mt-5 border-t border-line pt-4">
+            <button
+              type="submit"
+              className="text-sm font-medium text-ink underline underline-offset-2"
+            >
+              Sign out
+            </button>
+          </form>
+        </AuthCard>
+      </AuthShell>
     );
   }
 

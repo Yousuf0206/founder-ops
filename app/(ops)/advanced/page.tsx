@@ -188,7 +188,7 @@ function Stage({ n, title, href, value, warn }: { n: number; title: string; href
         <span className="text-xs text-muted">
           {n}. {title}
         </span>
-        <span className={`mt-1 block text-sm font-medium ${warn ? "text-amber-700" : ""}`}>{value}</span>
+        <span className={`mt-1 block text-sm font-medium ${warn ? "text-warn" : ""}`}>{value}</span>
       </Link>
     </li>
   );

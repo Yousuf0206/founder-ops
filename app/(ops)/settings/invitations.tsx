@@ -41,7 +41,7 @@ export async function Invitations({ workspaceId }: { workspaceId: string }) {
                     <span className="ml-2 text-xs uppercase tracking-wide text-muted">
                       {invite.role}
                     </span>
-                    {expired && <span className="ml-2 text-xs text-red-600">expired</span>}
+                    {expired && <span className="ml-2 text-xs text-danger">expired</span>}
                   </span>
                   <form action={revokeInvitationAction}>
                     <input type="hidden" name="invitation_id" value={invite.id} />

@@ -108,7 +108,7 @@ export default async function SettingsPage() {
                   {owner && !isSelf && (
                     <form action={removeMemberAction}>
                       <input type="hidden" name="membership_id" value={member.id} />
-                      <button type="submit" className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-700">
+                      <button type="submit" className="rounded-md border border-danger-line px-2 py-1 text-xs text-danger">
                         Remove
                       </button>
                     </form>

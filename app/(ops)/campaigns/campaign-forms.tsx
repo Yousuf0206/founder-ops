@@ -17,7 +17,7 @@ export function CampaignForm({ disabled }: { disabled?: string }) {
 
   if (disabled) {
     return (
-      <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
+      <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4 text-sm">
         {disabled}
       </div>
     );
@@ -51,7 +51,7 @@ export function CampaignForm({ disabled }: { disabled?: string }) {
         />
       </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-danger">{state.error}</p>}
 
       <p className="text-xs text-muted">
         Campaigns go through the same approval queue as content. The email draft is a draft —
@@ -100,15 +100,15 @@ export function CampaignDecision({
         className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm"
       />
 
-      {state.error && <p className="mt-2 text-sm text-red-600">{state.error}</p>}
-      {state.done && <p className="mt-2 text-sm text-emerald-700">{state.done}</p>}
+      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
+      {state.done && <p className="mt-2 text-sm text-success">{state.done}</p>}
 
       <div className="mt-3 flex gap-2">
         <button
           type="submit"
           name="decision"
           value="approved"
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
         >
           Approve
         </button>
@@ -116,7 +116,7 @@ export function CampaignDecision({
           type="submit"
           name="decision"
           value="rejected"
-          className="rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
+          className="rounded-md border border-danger-line px-3 py-2 text-sm font-medium text-danger"
         >
           Reject
         </button>
@@ -131,7 +131,7 @@ function Submit({ idle, busy }: { idle: string; busy: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
     >
       {pending ? busy : idle}
     </button>

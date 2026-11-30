@@ -183,7 +183,7 @@ export default async function InsightsPage() {
                     <form action={decideProposalAction}>
                       <input type="hidden" name="proposal_id" value={proposal.id} />
                       <input type="hidden" name="accept" value="true" />
-                      <button type="submit" className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white">
+                      <button type="submit" className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent">
                         Accept
                       </button>
                     </form>

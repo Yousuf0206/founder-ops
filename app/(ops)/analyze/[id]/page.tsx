@@ -6,9 +6,9 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import type { AnalysisOutput } from "@/lib/analyze/run";
 
 const LABEL_STYLE: Record<string, string> = {
-  Fact: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  Inference: "bg-blue-50 text-blue-800 border-blue-200",
-  Hypothesis: "bg-amber-50 text-amber-800 border-amber-200",
+  Fact: "bg-success-soft text-success border-success-line",
+  Inference: "bg-info-soft text-info border-info-line",
+  Hypothesis: "bg-warn-soft text-warn border-warn-line",
 };
 
 export default async function AnalysisPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +37,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
       </p>
 
       {run.status === "failed" ? (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm">
+        <div className="mt-6 rounded-lg border border-danger-line bg-danger-soft p-4 text-sm">
           <p className="font-medium">This analysis failed.</p>
           <p className="mt-1 text-muted">{run.error}</p>
         </div>
@@ -57,7 +57,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
               <h2 className="text-sm font-medium">Risks against your claims</h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {output.claim_risks.map((risk, index) => (
-                  <li key={index} className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
+                  <li key={index} className="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm">
                     <p className="font-medium">{risk.statement}</p>
                     {risk.risk && <p className="mt-1 text-muted">{risk.risk}</p>}
                   </li>

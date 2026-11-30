@@ -2,15 +2,15 @@
 
 const STYLES: Record<string, string> = {
   draft: "border-line text-muted",
-  awaiting_approval: "border-amber-200 bg-amber-50 text-amber-800",
-  approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  rejected: "border-red-200 bg-red-50 text-red-800",
-  published: "border-blue-200 bg-blue-50 text-blue-800",
-  scheduled: "border-violet-200 bg-violet-50 text-violet-800",
-  queued: "border-violet-200 bg-violet-50 text-violet-800",
-  publishing: "border-blue-200 bg-blue-50 text-blue-800",
-  failed: "border-red-200 bg-red-50 text-red-800",
-  blocked: "border-amber-300 bg-amber-50 text-amber-900",
+  awaiting_approval: "border-warn-line bg-warn-soft text-warn",
+  approved: "border-success-line bg-success-soft text-success",
+  rejected: "border-danger-line bg-danger-soft text-danger",
+  published: "border-info-line bg-info-soft text-info",
+  scheduled: "border-pending-line bg-pending-soft text-pending",
+  queued: "border-pending-line bg-pending-soft text-pending",
+  publishing: "border-info-line bg-info-soft text-info",
+  failed: "border-danger-line bg-danger-soft text-danger",
+  blocked: "border-warn-line bg-warn-soft text-warn",
   cancelled: "border-line text-muted",
 };
 

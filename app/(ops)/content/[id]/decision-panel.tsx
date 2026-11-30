@@ -35,7 +35,7 @@ export function DecisionPanel({
             ? "Approved. Publish it below to a connected account, or copy it if this platform has no connector yet."
             : "This draft has been decided. Its history is below."}
         </p>
-        {state.done && <p className="mt-2 text-sm text-emerald-700">{state.done}</p>}
+        {state.done && <p className="mt-2 text-sm text-success">{state.done}</p>}
       </div>
     );
   }
@@ -59,13 +59,13 @@ export function DecisionPanel({
 
         {editing && <EditFields payload={payload} />}
 
-        {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-        {state.done && <p className="text-sm text-emerald-700">{state.done}</p>}
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        {state.done && <p className="text-sm text-success">{state.done}</p>}
 
         <div className="flex flex-wrap items-center gap-2">
           {!editing ? (
             <>
-              <SubmitButton name="decision" value="approved" className="bg-accent text-white">
+              <SubmitButton name="decision" value="approved" className="bg-accent text-on-accent">
                 Approve
               </SubmitButton>
               <button
@@ -75,7 +75,7 @@ export function DecisionPanel({
               >
                 Edit and approve
               </button>
-              <SubmitButton name="decision" value="rejected" className="border border-red-200 text-red-700">
+              <SubmitButton name="decision" value="rejected" className="border border-danger-line text-danger">
                 Reject
               </SubmitButton>
             </>
@@ -84,7 +84,7 @@ export function DecisionPanel({
               <SubmitButton
                 name="decision"
                 value="edited_and_approved"
-                className="bg-accent text-white"
+                className="bg-accent text-on-accent"
               >
                 Save edits and approve
               </SubmitButton>

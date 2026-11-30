@@ -78,7 +78,7 @@ export default async function HelpPage() {
                 to bind generation to your own wording instead.
               </span>
             ) : (
-              <span className="text-red-600">
+              <span className="text-danger">
                 Nothing read yet — generation and publishing will refuse.{" "}
                 <Link href="/start" className="underline">
                   Paste your product URL

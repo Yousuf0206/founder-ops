@@ -52,7 +52,7 @@ export function CopyPost({ text }: { text: string }) {
       <button
         type="button"
         onClick={copy}
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white"
+        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
       >
         {state === "copied" ? "Copied" : "Copy post"}
       </button>
@@ -61,7 +61,7 @@ export function CopyPost({ text }: { text: string }) {
         {state === "copied" ? "Post copied to clipboard" : ""}
       </span>
       {state === "failed" && (
-        <p role="alert" className="text-xs text-amber-800">
+        <p role="alert" className="text-xs text-warn">
           Your browser blocked the clipboard. Select the text above and copy it.
         </p>
       )}

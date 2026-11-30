@@ -55,8 +55,8 @@ export function StageForm({ leadId, stage }: { leadId: string; stage: string }) 
         nothing.
       </p>
 
-      {state.error && <p className="mt-2 text-sm text-red-600">{state.error}</p>}
-      {state.done && <p className="mt-2 text-sm text-emerald-700">{state.done}</p>}
+      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
+      {state.done && <p className="mt-2 text-sm text-success">{state.done}</p>}
     </form>
   );
 }

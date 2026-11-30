@@ -13,7 +13,8 @@
     "seed:workspace": "tsx supabase/seed/seed-workspace.ts",
     "seed:claims": "tsx supabase/seed/seed-claims.ts",
     "check:publish-guards": "node scripts/check-publish-guards.mjs",
-    "check": "npm run check:public-env && npm run check:publish-guards && npm run typecheck && npm run test",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check": "npm run check:public-env && npm run check:publish-guards && npm run check:tokens && npm run typecheck && npm run test",
     "set:ingest-secret": "tsx supabase/seed/set-ingest-secret.ts",
     "set:password": "tsx supabase/seed/set-password.ts"
   },

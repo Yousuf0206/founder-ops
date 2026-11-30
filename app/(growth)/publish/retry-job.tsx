@@ -20,11 +20,11 @@ export function RetryJob({ jobId }: { jobId: string }) {
       <input type="hidden" name="job_id" value={jobId} />
       <RetryButton />
       {state.error && (
-        <span role="alert" className="text-xs text-red-600">
+        <span role="alert" className="text-xs text-danger">
           {state.error}
         </span>
       )}
-      {state.done && <span className="text-xs text-green-700">{state.done}</span>}
+      {state.done && <span className="text-xs text-success">{state.done}</span>}
     </form>
   );
 }

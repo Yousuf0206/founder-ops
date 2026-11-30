@@ -11,6 +11,9 @@ import { defaultPlan } from "@/lib/plans/entitlements";
 import { firstIssue } from "@/lib/validation/auth";
 import { workspaceCreateSchema } from "@/lib/validation/workspace";
 
+import { SubmitButton } from "../auth-controls";
+import { AuthCard, AuthShell, Field, FormError, inputClass } from "../auth-shell";
+
 /**
  * Self-serve workspace creation (002 US1, FR-O-001/002). Any signed-in user can
  * create a workspace for one product and becomes its owner.
@@ -90,64 +93,60 @@ export default async function OnboardingPage({
   const hasWorkspace = Boolean(session);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-10">
-      <h1 className="text-lg font-semibold tracking-tight">
-        {hasWorkspace ? "Create another workspace" : "Create your workspace"}
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        A workspace holds one product&apos;s knowledge, claims, content, publishing, and leads.
-      </p>
+    <AuthShell wide>
+      <AuthCard
+        title={hasWorkspace ? "Create another workspace" : "Create your workspace"}
+        subtitle="A workspace holds one product's knowledge, claims, content, publishing, and leads."
+      >
+        <FormError message={params.error} />
 
-      {params.error && (
-        <p role="alert" className="mt-6 text-sm text-red-600">
-          {params.error}
-        </p>
-      )}
+        <form action={createWorkspace} className="mt-5 flex flex-col gap-4">
+          <TextField label="Workspace name" name="name" required maxLength={120} placeholder="My App" />
+          <TextField label="URL name" name="slug" maxLength={60} placeholder="my-app" />
+          <TextField
+            label="Niche"
+            name="niche"
+            maxLength={200}
+            placeholder="Exam prep for matric students"
+          />
+          <TextField
+            label="Primary URL"
+            name="primary_url"
+            type="url"
+            maxLength={2000}
+            placeholder="https://myapp.example"
+          />
 
-      <form action={createWorkspace} className="mt-6 flex flex-col gap-3">
-        <Field label="Workspace name" name="name" required maxLength={120} placeholder="My App" />
-        <Field label="URL name" name="slug" maxLength={60} placeholder="my-app" />
-        <Field label="Niche" name="niche" maxLength={200} placeholder="Exam prep for matric students" />
-        <Field
-          label="Primary URL"
-          name="primary_url"
-          type="url"
-          maxLength={2000}
-          placeholder="https://myapp.example"
-        />
-        <label className="text-sm" htmlFor="goals">
-          Goals <span className="text-muted">(optional)</span>
-        </label>
-        <textarea
-          id="goals"
-          name="goals"
-          rows={3}
-          maxLength={2000}
-          className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
-          placeholder="More trial sign-ups from parents"
-        />
-        <Field label="Tone" name="tone" maxLength={200} placeholder="Warm, plain, no hype" />
-        <button
-          type="submit"
-          className="mt-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
-        >
-          Create workspace
-        </button>
-      </form>
+          <Field label="Goals" htmlFor="goals" hint={<span className="text-xs text-muted">Optional</span>}>
+            <textarea
+              id="goals"
+              name="goals"
+              rows={3}
+              maxLength={2000}
+              className={inputClass}
+              placeholder="More trial sign-ups from parents"
+            />
+          </Field>
 
-      <form action="/auth/sign-out" method="post" className="mt-6">
-        <p className="text-sm text-muted">
-          Signed in as {user.email}.{" "}
-          <button type="submit" className="font-medium text-ink underline">
-            Sign out
-          </button>
-        </p>
-      </form>
-    </div>
+          <TextField label="Tone" name="tone" maxLength={200} placeholder="Warm, plain, no hype" />
+
+          <SubmitButton pendingLabel="Creating workspace…">Create workspace</SubmitButton>
+        </form>
+
+        <form action="/auth/sign-out" method="post" className="mt-5 border-t border-line pt-4">
+          <p className="text-sm text-muted">
+            Signed in as {user.email}.{" "}
+            <button type="submit" className="font-medium text-ink underline underline-offset-2">
+              Sign out
+            </button>
+          </p>
+        </form>
+      </AuthCard>
+    </AuthShell>
   );
 }
 
-function Field({
+function TextField({
   label,
   name,
   required,
@@ -163,19 +162,20 @@ function Field({
   type?: string;
 }) {
   return (
-    <>
-      <label className="text-sm" htmlFor={name}>
-        {label} {!required && <span className="text-muted">(optional)</span>}
-      </label>
+    <Field
+      label={label}
+      htmlFor={name}
+      hint={!required ? <span className="text-xs text-muted">Optional</span> : undefined}
+    >
       <input
         id={name}
         name={name}
         type={type}
         required={required}
         maxLength={maxLength}
-        className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
+        className={inputClass}
         placeholder={placeholder}
       />
-    </>
+    </Field>
   );
 }

@@ -109,7 +109,7 @@ export default async function PublishPage() {
                   View the post
                 </a>
               )}
-              {job.platform_error && <p className="mt-1 text-xs text-red-700">{job.platform_error}</p>}
+              {job.platform_error && <p className="mt-1 text-xs text-danger">{job.platform_error}</p>}
 
               {mayApprove && (canRetry(job.status) || canCancel(job.status)) && (
                 <div className="mt-2 flex gap-3">

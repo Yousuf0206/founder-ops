@@ -232,7 +232,7 @@ function ProblemsPanel({
           <p className="mt-1">{run.error ?? "The run failed before it produced anything."}</p>
           <Link
             href="/start"
-            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
           >
             Try again
           </Link>
@@ -247,7 +247,7 @@ function ProblemsPanel({
           </p>
           <Link
             href="/start"
-            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
           >
             Try another URL
           </Link>
@@ -346,7 +346,7 @@ function PostsPanel({
             </p>
             <Link
               href="/start"
-              className="mt-4 inline-block rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white"
+              className="mt-4 inline-block rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent"
             >
               Start here
             </Link>
@@ -359,7 +359,7 @@ function PostsPanel({
   return (
     <div>
       {!fromThisRun && (
-        <div className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4 text-sm text-warn">
           <p className="font-medium">These posts are from an earlier analysis.</p>
           <p className="mt-1">
             They were not written from the page above. Write a new set to get posts that
@@ -411,7 +411,7 @@ function StatusCard({
   children: React.ReactNode;
 }) {
   const palette =
-    tone === "warn" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-line bg-surface";
+    tone === "warn" ? "border-warn-line bg-warn-soft text-warn" : "border-line bg-surface";
 
   return <div className={`mt-6 rounded-lg border p-4 text-sm ${palette}`}>{children}</div>;
 }

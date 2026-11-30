@@ -79,7 +79,7 @@ export default async function AuditPage() {
                     <span
                       className={`ml-2 text-xs ${
                         run.status === "failed" || run.status === "refused"
-                          ? "text-red-600"
+                          ? "text-danger"
                           : "text-muted"
                       }`}
                     >
@@ -92,7 +92,7 @@ export default async function AuditPage() {
                     {new Date(run.created_at).toLocaleString()}
                   </span>
                 </div>
-                {run.error && <p className="mt-1 text-xs text-red-600">{run.error}</p>}
+                {run.error && <p className="mt-1 text-xs text-danger">{run.error}</p>}
               </li>
             ))}
           </ul>

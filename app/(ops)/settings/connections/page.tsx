@@ -81,18 +81,18 @@ export default async function ConnectionsPage({
       </p>
 
       {params.error && (
-        <p role="alert" className="mt-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="mt-6 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
           {params.error}
         </p>
       )}
       {params.connected && (
-        <p className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="mt-6 rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success">
           Connected {params.connected}.
         </p>
       )}
 
       {!keyConfigured && (
-        <p className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+        <p className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-3 text-sm">
           CONNECTOR_TOKEN_KEY is not set on the server, so no account can be connected.
         </p>
       )}
@@ -160,7 +160,7 @@ export default async function ConnectionsPage({
                   <span>
                     {PLATFORM_LABELS[platform]}
                     {withheld ? (
-                      <span className="ml-2 text-xs text-amber-800">{withheld}</span>
+                      <span className="ml-2 text-xs text-warn">{withheld}</span>
                     ) : (
                       caveat && <span className="ml-2 text-xs text-muted">{caveat}</span>
                     )}
@@ -177,7 +177,7 @@ export default async function ConnectionsPage({
                      * the row says which it is.
                      */
                     <span className="flex shrink-0 items-center gap-2">
-                      <span className="text-xs text-amber-800">publishing withheld</span>
+                      <span className="text-xs text-warn">publishing withheld</span>
                       {ready && (
                         <a
                           href={`/api/ops/connections/${platform}`}
@@ -191,7 +191,7 @@ export default async function ConnectionsPage({
                     // A plain anchor: this starts a redirect flow and must never be prefetched.
                     <a
                       href={`/api/ops/connections/${platform}`}
-                      className="shrink-0 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white"
+                      className="shrink-0 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent"
                     >
                       Connect
                     </a>

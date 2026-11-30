@@ -4,8 +4,8 @@ import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 
 const INTENT_STYLE: Record<string, string> = {
-  high: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  medium: "border-amber-200 bg-amber-50 text-amber-800",
+  high: "border-success-line bg-success-soft text-success",
+  medium: "border-warn-line bg-warn-soft text-warn",
   low: "border-line text-muted",
   unknown: "border-line text-muted",
 };
