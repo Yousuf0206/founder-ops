@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { canWrite } from "@/lib/auth/session";
 import { getClaimSet, listDocs, requireSession } from "@/lib/knowledge/repo";
+import { btnPrimary, emptyClass, listClass, panelClass } from "@/app/ui";
 
 export default async function KnowledgePage() {
   const session = await requireSession();
@@ -27,7 +28,7 @@ export default async function KnowledgePage() {
         {writer && (
           <Link
             href="/knowledge/new"
-            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+            className={btnPrimary}
           >
             New doc
           </Link>
@@ -40,12 +41,12 @@ export default async function KnowledgePage() {
       <h2 className="mt-8 text-sm font-medium">Documents</h2>
 
       {docs.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No documents yet.
           {writer ? " Add the first one to start building the knowledge base." : ""}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {docs.map((doc) => (
             <li key={doc.id}>
               <Link href={`/knowledge/${doc.id}`} className="block px-4 py-3 hover:bg-ground">
@@ -92,7 +93,7 @@ function ClaimSummary({
   }
 
   return (
-    <div className="mt-6 rounded-lg border border-line bg-surface p-4">
+    <div className={`${panelClass} mt-6`}>
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-medium">Claim set</h2>
         <Link href="/knowledge/claims" className="text-sm text-accent">

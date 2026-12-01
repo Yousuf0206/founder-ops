@@ -13,6 +13,16 @@ import {
   publishWithheldReason,
 } from "@/lib/connectors/registry";
 import type { PublishJobStatus } from "@/lib/publish/state";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  Note,
+  PageHeader,
+  Section,
+  btnPrimary,
+  rowClass,
+} from "@/app/ui";
 import { PublishPost, type PublishPostView } from "./publish-post";
 import { RetryJob } from "./retry-job";
 
@@ -38,6 +48,16 @@ import { RetryJob } from "./retry-job";
 export const metadata = {
   title: "Publish — Lumo Grow",
 };
+
+/** Job status → the tone it is read with. `published` is the only good one. */
+function receiptTone(status: PublishJobStatus) {
+  if (status === "published") return "success" as const;
+  if (status === "failed") return "danger" as const;
+  if (status === "blocked") return "warn" as const;
+  if (status === "publishing") return "info" as const;
+  if (status === "cancelled") return "neutral" as const;
+  return "pending" as const;
+}
 
 type JobRow = {
   id: string;
@@ -191,26 +211,35 @@ export default async function InstantPublishPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Publish</h1>
-        {cap !== null && usedToday !== null && (
-          <p className="text-xs text-muted">
-            {usedToday} of {cap} posts sent today
-          </p>
+      <PageHeader
+        title="Publish"
+        lead="Approve the words, then send them. Every attempt leaves a receipt below."
+        actions={
+          cap !== null && usedToday !== null ? (
+            /*
+             * The daily cap, as a budget rather than a footnote. It turns
+             * amber on the last post and red once spent, because a founder who
+             * cannot work out why Publish stopped responding is looking at a
+             * cap they never saw.
+             */
+            <Badge
+              tone={usedToday >= cap ? "danger" : usedToday >= cap - 1 ? "warn" : "neutral"}
+            >
+              {usedToday} of {cap} sent today
+            </Badge>
+          ) : undefined
+        }
+      />
+
+      <div className="flex flex-col gap-3">
+        {params.error && <Note tone="danger" role="alert">{params.error}</Note>}
+        {params.connected && (
+          <Note tone="success">Connected {params.connected}.</Note>
         )}
       </div>
 
-      {params.error && (
-        <p role="alert" className="mt-4 text-sm text-danger">
-          {params.error}
-        </p>
-      )}
-      {params.connected && (
-        <p className="mt-4 text-sm text-success">Connected {params.connected}.</p>
-      )}
-
       {/* 1 — the channel. Nothing can ship without one, so it comes first. */}
-      <section className="mt-6 rounded-lg border border-line bg-surface p-4">
+      <Card className="mt-6">
         {target ? (
           <>
             <p className="text-sm">
@@ -258,7 +287,7 @@ export default async function InstantPublishPage({
                   <a
                     key={platform}
                     href={`/api/ops/connections/${platform}?from=instant`}
-                    className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+                    className={btnPrimary}
                   >
                     Connect {platformLabel(platform)}
                   </a>
@@ -271,24 +300,20 @@ export default async function InstantPublishPage({
             No channel is connected yet, and only a workspace owner can connect one.
           </p>
         )}
-      </section>
+      </Card>
 
       {/* 2 — the posts, each showing only the action it is waiting for. */}
-      <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-          Your posts
-        </h2>
-
+      <Section title="Your posts">
         {posts.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+          <EmptyState>
             No posts are waiting.{" "}
-            <Link href="/results" className="underline">
+            <Link href="/results" className="font-medium text-accent underline">
               Write some posts
             </Link>{" "}
             and they appear here.
-          </p>
+          </EmptyState>
         ) : (
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="flex flex-col gap-3">
             {posts.map((post) => (
               <PublishPost
                 key={post.id}
@@ -302,28 +327,29 @@ export default async function InstantPublishPage({
             ))}
           </ul>
         )}
-      </section>
+      </Section>
 
       {/* 3 — the receipt. The thing SC-05 actually asks for. */}
-      <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Receipts</h2>
-
+      <Section title="Receipts">
         {jobs.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">Nothing has been sent yet.</p>
+          <EmptyState>Nothing has been sent yet.</EmptyState>
         ) : (
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
             {jobs.map((job) => (
               <li
                 key={job.id}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 rounded-lg border border-line bg-surface p-4"
+                className={`${rowClass} flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
                     {job.content_drafts?.topic ?? "Untitled post"}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {platformLabel(job.platform)} · {job.status}
-                    {job.platform_error ? ` — ${job.platform_error}` : ""}
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <Badge tone={receiptTone(job.status)}>{job.status}</Badge>
+                    <span>{platformLabel(job.platform)}</span>
+                    {job.platform_error && (
+                      <span className="text-danger">{job.platform_error}</span>
+                    )}
                   </p>
                 </div>
 
@@ -333,7 +359,7 @@ export default async function InstantPublishPage({
                       href={job.permalink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-ink underline"
+                      className="text-sm font-medium text-accent underline underline-offset-2"
                     >
                       View post
                     </a>
@@ -346,7 +372,7 @@ export default async function InstantPublishPage({
             ))}
           </ul>
         )}
-      </section>
+      </Section>
 
       <p className="mt-8 text-xs text-muted">
         Schedules, auto rules and every platform target live in{" "}

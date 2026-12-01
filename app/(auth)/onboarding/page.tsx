@@ -98,7 +98,7 @@ export default async function OnboardingPage({
         title={hasWorkspace ? "Create another workspace" : "Create your workspace"}
         subtitle="A workspace holds one product's knowledge, claims, content, publishing, and leads."
       >
-        <FormError message={params.error} />
+        <FormError message={params.error} className="mt-5" />
 
         <form action={createWorkspace} className="mt-5 flex flex-col gap-4">
           <TextField label="Workspace name" name="name" required maxLength={120} placeholder="My App" />

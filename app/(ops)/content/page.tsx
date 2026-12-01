@@ -10,6 +10,7 @@ import { platformLabel } from "@/lib/content/platforms";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { ContentForm } from "./content-form";
 import { StatusPill } from "../status-pill";
+import { emptyClass, listClass } from "@/app/ui";
 
 export default async function ContentPage({
   searchParams,
@@ -68,11 +69,11 @@ export default async function ContentPage({
 
       <h2 className="mt-10 text-sm font-medium">Drafts</h2>
       {drafts.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No drafts yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {drafts.map((draft) => (
             <li key={draft.id}>
               <Link

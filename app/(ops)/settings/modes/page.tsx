@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { canUseAutoMode, planTierSchema, publishCapCeiling } from "@/lib/plans/entitlements";
 import { ModesForm } from "./modes-form";
+import { listClass } from "@/app/ui";
 
 export default async function ModesPage() {
   const session = await requireSession();
@@ -50,7 +51,7 @@ export default async function ModesPage() {
           }}
         />
       ) : (
-        <dl className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        <dl className={`${listClass} mt-6 text-sm`}>
           <Row label="Mode">{workspace?.publish_mode?.replace(/_/g, " ")}</Row>
           <Row label="Daily cap">{workspace?.daily_publish_cap}</Row>
           <Row label="Timezone">{workspace?.timezone}</Row>

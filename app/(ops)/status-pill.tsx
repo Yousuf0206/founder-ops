@@ -1,17 +1,31 @@
-/** Status labels for drafts and publish jobs (002 FR-P-008: per-platform status). */
+import { Badge, type Tone } from "@/app/ui";
 
-const STYLES: Record<string, string> = {
-  draft: "border-line text-muted",
-  awaiting_approval: "border-warn-line bg-warn-soft text-warn",
-  approved: "border-success-line bg-success-soft text-success",
-  rejected: "border-danger-line bg-danger-soft text-danger",
-  published: "border-info-line bg-info-soft text-info",
-  scheduled: "border-pending-line bg-pending-soft text-pending",
-  queued: "border-pending-line bg-pending-soft text-pending",
-  publishing: "border-info-line bg-info-soft text-info",
-  failed: "border-danger-line bg-danger-soft text-danger",
-  blocked: "border-warn-line bg-warn-soft text-warn",
-  cancelled: "border-line text-muted",
+/**
+ * Status labels for drafts and publish jobs (002 FR-P-008: per-platform status).
+ *
+ * This file used to carry its own copy of the tone table — eleven statuses
+ * mapped to literal `border-warn-line bg-warn-soft text-warn` strings, which is
+ * the same table `app/ui.tsx` defines for every other badge in the app. Two
+ * copies of a colour mapping drift: this one had no `pending` border on
+ * `queued` the week the token was added.
+ *
+ * What is left here is the part that genuinely belongs to this domain — which
+ * database status reads as which kind of news, and what to call it in English.
+ * The rendering is the shared `Badge`.
+ */
+
+const TONES: Record<string, Tone> = {
+  draft: "neutral",
+  awaiting_approval: "warn",
+  approved: "success",
+  rejected: "danger",
+  published: "info",
+  scheduled: "pending",
+  queued: "pending",
+  publishing: "info",
+  failed: "danger",
+  blocked: "warn",
+  cancelled: "neutral",
 };
 
 const LABELS: Record<string, string> = {
@@ -29,13 +43,5 @@ const LABELS: Record<string, string> = {
 };
 
 export function StatusPill({ status }: { status: string }) {
-  return (
-    <span
-      className={`shrink-0 rounded-full border px-2 py-0.5 text-xs ${
-        STYLES[status] ?? "border-line"
-      }`}
-    >
-      {LABELS[status] ?? status}
-    </span>
-  );
+  return <Badge tone={TONES[status] ?? "neutral"}>{LABELS[status] ?? status}</Badge>;
 }

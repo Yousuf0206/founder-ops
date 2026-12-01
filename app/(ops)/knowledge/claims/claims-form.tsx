@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import type { ActionState } from "../actions";
 import { saveClaimsAction } from "../actions";
+import { FormError, btnPrimary, textareaClass } from "@/app/ui";
 
 export function ClaimsForm({
   approved,
@@ -33,7 +34,7 @@ export function ClaimsForm({
           name="approved_claims"
           rows={8}
           defaultValue={approved.join("\n")}
-          className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm"
+          className={`${textareaClass} mt-2 font-mono`}
         />
       </section>
 
@@ -51,7 +52,7 @@ export function ClaimsForm({
           name="forbidden_claims"
           rows={8}
           defaultValue={forbidden.join("\n")}
-          className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm"
+          className={`${textareaClass} mt-2 font-mono`}
         />
       </section>
 
@@ -68,11 +69,11 @@ export function ClaimsForm({
           name="brand_voice"
           rows={5}
           defaultValue={brandVoice}
-          className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={`${textareaClass} mt-2`}
         />
       </section>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <div>
         <Submit />
@@ -87,7 +88,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Saving…" : "Save claim set"}
     </button>

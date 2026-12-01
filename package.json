@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit",
     "check:public-env": "node scripts/check-public-env.mjs",
     "seed:workspace": "tsx supabase/seed/seed-workspace.ts",
     "seed:claims": "tsx supabase/seed/seed-claims.ts",
@@ -16,7 +16,12 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "check": "npm run check:public-env && npm run check:publish-guards && npm run check:tokens && npm run typecheck && npm run test",
     "set:ingest-secret": "tsx supabase/seed/set-ingest-secret.ts",
-    "set:password": "tsx supabase/seed/set-password.ts"
+    "set:password": "tsx supabase/seed/set-password.ts",
+    "test:integration": "node scripts/with-local-supabase.mjs vitest run --project integration",
+    "test:all": "npm run test && npm run test:integration",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "verify": "npm run check && npm run test:integration"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

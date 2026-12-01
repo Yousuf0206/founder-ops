@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { publishDraftAction, type PublishState } from "../../advanced/publish/actions";
+import { FormError, FormSuccess, btnPrimary, controlClass, panelClass, selectClass } from "@/app/ui";
 
 /**
  * Publish or schedule an approved draft to a connected account (002 US4 AC3–4).
@@ -25,7 +26,7 @@ export function PublishPanel({
 
   if (mode === "draft_only") {
     return (
-      <p className="mt-8 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+      <p className={`${panelClass} mt-8 text-sm text-muted`}>
         This workspace is in draft-only mode, so nothing publishes. An owner can change the mode.
       </p>
     );
@@ -33,7 +34,7 @@ export function PublishPanel({
 
   if (accounts.length === 0) {
     return (
-      <p className="mt-8 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+      <p className={`${panelClass} mt-8 text-sm text-muted`}>
         Approved. Connect an account for this platform under Settings → Connected accounts to
         publish it from here.
       </p>
@@ -44,7 +45,7 @@ export function PublishPanel({
   const scheduledFor = localTime ? new Date(localTime).toISOString() : "";
 
   return (
-    <form action={formAction} className="mt-8 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+    <form action={formAction} className={`${panelClass} mt-8 flex flex-col gap-3`}>
       <h2 className="text-sm font-medium">Publish</h2>
       <input type="hidden" name="draft_id" value={draftId} />
       <input type="hidden" name="scheduled_for" value={scheduledFor} />
@@ -55,7 +56,7 @@ export function PublishPanel({
       <select
         id="account_id"
         name="account_id"
-        className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
+        className={selectClass}
         defaultValue={accounts[0]!.id}
       >
         {accounts.map((account) => (
@@ -88,7 +89,7 @@ export function PublishPanel({
             value={localTime}
             onChange={(event) => setLocalTime(event.target.value)}
             required
-            className="rounded-md border border-line bg-surface px-2 py-1 text-sm"
+            className={controlClass}
           />
         )}
       </fieldset>
@@ -98,8 +99,8 @@ export function PublishPanel({
         it posts.
       </p>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} />
+      <FormSuccess message={state.done} />
 
       <div>
         <Submit when={when} />
@@ -114,7 +115,7 @@ function Submit({ when }: { when: "now" | "schedule" }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Working…" : when === "now" ? "Publish now" : "Schedule"}
     </button>

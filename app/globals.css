@@ -54,6 +54,7 @@
   --color-pending: #5b21b6;
   --color-pending-soft: #f5f3ff;
   --color-pending-line: #ddd6fe;
+
 }
 
 /*
@@ -70,6 +71,29 @@
  */
 :root {
   color-scheme: light;
+
+  /*
+   * Elevation. Two layers — a hairline to seat the edge, and a wide soft drop
+   * to lift the card off `ground`.
+   *
+   * Deliberately NOT declared in @theme, and this is the whole reason the
+   * `@utility` below exists. Tailwind v4 treats a `--shadow-*` theme key
+   * differently from a `--color-*` one: a colour utility compiles to
+   * `var(--color-accent)` and therefore follows the media query underneath,
+   * but a shadow utility is compiled with its value INLINED
+   * (`--tw-shadow: 0 1px 2px var(--tw-shadow-color, #1018280a)`) so that
+   * `shadow-<colour>` can recompose it. A dark-mode override of the theme key
+   * is then dead code: nothing reads it, and every card keeps the light
+   * dark-on-light drop shadow on a near-black ground — which is exactly the
+   * thing the override was written to prevent. Verified in the built CSS.
+   *
+   * As a plain custom property read through `@utility`, it flips.
+   */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.12);
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -108,6 +132,10 @@
     --color-pending: #c4b5fd;
     --color-pending-soft: #1c1630;
     --color-pending-line: #3b2f63;
+
+    /* Deeper and tighter: a soft wide drop is invisible on a dark ground, so
+       the shadow seats the card and `--color-line` draws its edge. */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   }
 }
 

@@ -12,6 +12,15 @@ import {
   mediaRequirementReason,
   publishWithheldReason,
 } from "@/lib/connectors/registry";
+import {
+  Badge,
+  EmptyState,
+  Note,
+  PageHeader,
+  btnPrimary,
+  panelClass,
+  rowClass,
+} from "@/app/ui";
 import { GeneratePack } from "./generate-pack";
 import { PackPost, type PackPostView } from "./pack-post";
 import { ResultsTabs } from "./results-tabs";
@@ -181,10 +190,16 @@ export default async function ResultsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Your results</h1>
-        <p className="break-all text-sm text-muted">{run.source_url}</p>
-      </div>
+      <PageHeader
+        title="Your results"
+        lead={
+          <>
+            What we found on{" "}
+            <span className="break-all font-medium text-fg">{run.source_url}</span>, and the
+            posts we wrote from it.
+          </>
+        }
+      />
 
       <ResultsTabs
         defaultTab={posts.length > 0 && postsMatchRun ? "posts" : "problems"}
@@ -220,51 +235,42 @@ function ProblemsPanel({
           A failure of ours is never described as a problem with their page
           (constitution R6) — the sentence comes from the run's own error. */}
       {run.status === "running" && (
-        <StatusCard tone="info">
-          <p className="font-medium">Still reading your site.</p>
-          <p className="mt-1">This usually takes under two minutes. Refresh to check.</p>
-        </StatusCard>
+        <Note tone="info" title="Still reading your site." className="mt-6">
+          This usually takes under two minutes. Refresh to check.
+        </Note>
       )}
 
       {run.status === "failed" && (
-        <StatusCard tone="warn">
-          <p className="font-medium">That run didn&rsquo;t finish.</p>
-          <p className="mt-1">{run.error ?? "The run failed before it produced anything."}</p>
-          <Link
-            href="/start"
-            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
-          >
+        <Note tone="warn" title="That run didn’t finish." className="mt-6">
+          <p>{run.error ?? "The run failed before it produced anything."}</p>
+          <Link href="/start" className={`${btnPrimary} mt-3`}>
             Try again
           </Link>
-        </StatusCard>
+        </Note>
       )}
 
       {run.status === "succeeded" && hurdles.length === 0 && (
-        <StatusCard tone="warn">
-          <p className="font-medium">We couldn&rsquo;t read enough from that page.</p>
-          <p className="mt-1">
-            Try your home page or a product page rather than a login screen.
-          </p>
-          <Link
-            href="/start"
-            className="mt-3 inline-block rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
-          >
+        <Note tone="warn" title="We couldn’t read enough from that page." className="mt-6">
+          <p>Try your home page or a product page rather than a login screen.</p>
+          <Link href="/start" className={`${btnPrimary} mt-3`}>
             Try another URL
           </Link>
-        </StatusCard>
+        </Note>
       )}
 
       {hurdles.length > 0 && (
         <>
           <ol className="mt-6 flex flex-col gap-4">
             {hurdles.map((hurdle, index) => (
-              <li
-                key={`${index}-${hurdle.title}`}
-                className="rounded-lg border border-line bg-surface p-4"
-              >
-                <div className="flex items-baseline gap-3">
-                  <span className="text-sm font-medium text-muted">{index + 1}</span>
-                  <h2 className="text-base font-semibold">{hurdle.title}</h2>
+              <li key={`${index}-${hurdle.title}`} className={rowClass}>
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-ground text-xs font-semibold text-muted"
+                  >
+                    {index + 1}
+                  </span>
+                  <h2 className="text-base font-semibold tracking-tight">{hurdle.title}</h2>
                 </div>
 
                 {hurdle.explanation && <p className="mt-2 text-sm">{hurdle.explanation}</p>}
@@ -286,11 +292,8 @@ function ProblemsPanel({
                 {hurdle.content_actions.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {hurdle.content_actions.map((action) => (
-                      <li
-                        key={action}
-                        className="rounded-full border border-line px-3 py-1 text-xs text-muted"
-                      >
-                        {action}
+                      <li key={action}>
+                        <Badge>{action}</Badge>
                       </li>
                     ))}
                   </ul>
@@ -327,30 +330,27 @@ function PostsPanel({
 }) {
   if (posts.length === 0) {
     return (
-      <div className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm">
+      <div className="mt-6">
         {hurdleCount > 0 ? (
-          <>
-            <p className="font-medium">No posts written yet.</p>
-            <p className="mt-1 text-muted">
-              They are written from the problems we found on your page.
-            </p>
-            <div className="mt-4">
+          <EmptyState>
+            <p className="text-sm font-medium text-fg">No posts written yet.</p>
+            <p className="mt-1">They are written from the problems we found on your page.</p>
+            <div className="mt-4 flex justify-center">
               <GeneratePack label="Write my posts" />
             </div>
-          </>
+          </EmptyState>
         ) : (
-          <>
-            <p className="font-medium">Nothing to write from yet.</p>
-            <p className="mt-1 text-muted">
+          <EmptyState>
+            <p className="text-sm font-medium text-fg">Nothing to write from yet.</p>
+            <p className="mt-1">
               Paste your product URL and we&rsquo;ll read your page first.
             </p>
-            <Link
-              href="/start"
-              className="mt-4 inline-block rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent"
-            >
-              Start here
-            </Link>
-          </>
+            <div className="mt-4 flex justify-center">
+              <Link href="/start" className={btnPrimary}>
+                Start here
+              </Link>
+            </div>
+          </EmptyState>
         )}
       </div>
     );
@@ -359,16 +359,15 @@ function PostsPanel({
   return (
     <div>
       {!fromThisRun && (
-        <div className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-4 text-sm text-warn">
-          <p className="font-medium">These posts are from an earlier analysis.</p>
-          <p className="mt-1">
+        <Note tone="warn" title="These posts are from an earlier analysis." className="mt-6">
+          <p>
             They were not written from the page above. Write a new set to get posts that
             answer the problems on this run.
           </p>
           <div className="mt-3">
             <GeneratePack label="Write posts for this page" />
           </div>
-        </div>
+        </Note>
       )}
 
       <ul className="mt-6 flex flex-col gap-4">
@@ -378,10 +377,10 @@ function PostsPanel({
       </ul>
 
       {angles.length > 0 && (
-        <details className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm">
+        <details className={`${panelClass} mt-6 text-sm`}>
           {/* The angles are the reasoning behind the posts. Useful, but not the
               outcome — so they are available, not in the way. */}
-          <summary className="cursor-pointer font-medium">
+          <summary className="cursor-pointer font-medium marker:text-muted">
             Why these posts ({angles.length} angle{angles.length === 1 ? "" : "s"})
           </summary>
           <ul className="mt-3 flex flex-col gap-3">
@@ -401,17 +400,4 @@ function PostsPanel({
       </div>
     </div>
   );
-}
-
-function StatusCard({
-  tone,
-  children,
-}: {
-  tone: "info" | "warn";
-  children: React.ReactNode;
-}) {
-  const palette =
-    tone === "warn" ? "border-warn-line bg-warn-soft text-warn" : "border-line bg-surface";
-
-  return <div className={`mt-6 rounded-lg border p-4 text-sm ${palette}`}>{children}</div>;
 }

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { FormError, FormSuccess, btnDanger, btnPrimary, inputClass, panelClass, textareaClass } from "@/app/ui";
 
 import {
   decideCampaignAction,
@@ -35,7 +36,7 @@ export function CampaignForm({ disabled }: { disabled?: string }) {
           rows={3}
           required
           placeholder="Get 200 matric students onto the free tier before exam season"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={textareaClass}
         />
       </div>
 
@@ -47,11 +48,11 @@ export function CampaignForm({ disabled }: { disabled?: string }) {
           id="audience"
           name="audience"
           placeholder="Parents in Lahore and Karachi"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </div>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <p className="text-xs text-muted">
         Campaigns go through the same approval queue as content. The email draft is a draft —
@@ -79,7 +80,7 @@ export function CampaignDecision({
 
   if (status !== "awaiting_approval" && status !== "draft") {
     return (
-      <p className="mt-8 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+      <p className={`${panelClass} mt-8 text-sm text-muted`}>
         This campaign has been decided.
       </p>
     );
@@ -88,7 +89,7 @@ export function CampaignDecision({
   return (
     <form
       action={formAction}
-      className="mt-8 rounded-lg border border-line bg-surface p-4"
+      className={`${panelClass} mt-8`}
     >
       <input type="hidden" name="campaign_id" value={campaignId} />
       <h2 className="text-sm font-medium">Decision</h2>
@@ -97,18 +98,18 @@ export function CampaignDecision({
         name="notes"
         rows={2}
         placeholder="Notes (optional)"
-        className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm"
+        className={`${textareaClass} mt-3`}
       />
 
-      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="mt-2 text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} className="mt-2" />
+      <FormSuccess message={state.done} className="mt-2" />
 
       <div className="mt-3 flex gap-2">
         <button
           type="submit"
           name="decision"
           value="approved"
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+          className={btnPrimary}
         >
           Approve
         </button>
@@ -116,7 +117,7 @@ export function CampaignDecision({
           type="submit"
           name="decision"
           value="rejected"
-          className="rounded-md border border-danger-line px-3 py-2 text-sm font-medium text-danger"
+          className={btnDanger}
         >
           Reject
         </button>
@@ -131,7 +132,7 @@ function Submit({ idle, busy }: { idle: string; busy: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? busy : idle}
     </button>

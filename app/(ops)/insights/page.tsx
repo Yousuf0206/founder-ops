@@ -9,6 +9,7 @@ import { hasApprovedClaims } from "@/lib/prompts/assemble";
 import { platformLabel } from "@/lib/content/platforms";
 import { decideProposalAction, refreshMetricsAction } from "./actions";
 import { SummaryForm } from "./summary-form";
+import { btnPrimary, btnSecondary, btnSmall, emptyClass, listClass, panelClass } from "@/app/ui";
 
 type Job = {
   id: string;
@@ -89,17 +90,17 @@ export default async function InsightsPage() {
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-sm font-medium">Published posts</h2>
           <form action={refreshMetricsAction}>
-            <button type="submit" className="rounded-md border border-line px-3 py-1.5 text-xs">
+            <button type="submit" className={`${btnSecondary} ${btnSmall}`}>
               Refresh metrics
             </button>
           </form>
         </div>
         {published.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+          <p className={`${emptyClass} mt-3`}>
             Nothing published yet.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+          <ul className={`${listClass} mt-3`}>
             {published.map((job) => {
               const snapshot = latest.get(job.id);
               return (
@@ -136,7 +137,7 @@ export default async function InsightsPage() {
         <h2 className="text-sm font-medium">What worked</h2>
         <SummaryForm disabled={disabled} />
         {((summaries ?? []) as Summary[]).map((summary) => (
-          <article key={summary.id} className="mt-4 rounded-lg border border-line bg-surface p-4 text-sm">
+          <article key={summary.id} className={`${panelClass} mt-4 text-sm`}>
             <p className="text-xs text-muted">{new Date(summary.created_at).toLocaleString()}</p>
             {summary.what_worked.length > 0 && (
               <ul className="mt-2 list-inside list-disc">
@@ -172,7 +173,7 @@ export default async function InsightsPage() {
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {((proposals ?? []) as Proposal[]).map((proposal) => (
-              <li key={proposal.id} className="rounded-lg border border-line bg-surface p-4 text-sm">
+              <li key={proposal.id} className={`${panelClass} text-sm`}>
                 <p className="text-xs uppercase tracking-wide text-muted">
                   {proposal.kind === "approved_claim_add" ? "Add an approved claim" : "Add a forbidden claim"}
                 </p>
@@ -183,14 +184,14 @@ export default async function InsightsPage() {
                     <form action={decideProposalAction}>
                       <input type="hidden" name="proposal_id" value={proposal.id} />
                       <input type="hidden" name="accept" value="true" />
-                      <button type="submit" className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent">
+                      <button type="submit" className={`${btnPrimary} ${btnSmall}`}>
                         Accept
                       </button>
                     </form>
                     <form action={decideProposalAction}>
                       <input type="hidden" name="proposal_id" value={proposal.id} />
                       <input type="hidden" name="accept" value="false" />
-                      <button type="submit" className="rounded-md border border-line px-3 py-1.5 text-xs">
+                      <button type="submit" className={`${btnSecondary} ${btnSmall}`}>
                         Reject
                       </button>
                     </form>

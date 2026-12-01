@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EFFECTIVE_DATE, LEGAL_CONTACT, PRODUCT_NAME } from "@/lib/legal/entity";
+import { Wordmark } from "@/app/ui";
 
 /**
  * The public shell for `/privacy` and `/terms` (006 T-7.1).
@@ -27,16 +28,23 @@ export default function LegalLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-6">
-      <header className="flex items-center justify-between border-b border-line py-5">
-        <Link href="/" className="text-sm font-semibold tracking-tight">
-          {PRODUCT_NAME}
-        </Link>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-5">
+        {/*
+          `/` is a router that forwards a signed-out visitor to login, which is
+          not where someone reading the privacy policy wants to be sent — so the
+          mark here is not a link. The nav below carries the two destinations
+          this shell actually has.
+        */}
+        <Wordmark />
         <nav className="flex gap-4 text-sm text-muted">
-          <Link href="/privacy" className="hover:text-ink">
+          <Link href="/privacy" className="hover:text-fg">
             Privacy
           </Link>
-          <Link href="/terms" className="hover:text-ink">
+          <Link href="/terms" className="hover:text-fg">
             Terms
+          </Link>
+          <Link href="/login" className="hover:text-fg">
+            Sign in
           </Link>
         </nav>
       </header>

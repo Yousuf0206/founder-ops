@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { btnPrimary } from "@/app/ui";
+
 /**
  * Copy — the primary success action on a post (constitution R7, FR-06).
  *
@@ -49,12 +51,19 @@ export function CopyPost({ text }: { text: string }) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <button
-        type="button"
-        onClick={copy}
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
-      >
-        {state === "copied" ? "Copied" : "Copy post"}
+      <button type="button" onClick={copy} className={btnPrimary}>
+        {/*
+          The tick is the only confirmation a copy can give — the clipboard is
+          invisible. It replaces the label rather than sitting beside it so the
+          button does not change width and nudge the row it is in.
+        */}
+        {state === "copied" ? (
+          <>
+            <Tick /> Copied
+          </>
+        ) : (
+          "Copy post"
+        )}
       </button>
       {/* aria-live so the confirmation is announced, not only coloured in. */}
       <span aria-live="polite" className="sr-only">
@@ -66,5 +75,19 @@ export function CopyPost({ text }: { text: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+function Tick() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
+      <path
+        d="M3.5 8.5l3 3 6-7"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

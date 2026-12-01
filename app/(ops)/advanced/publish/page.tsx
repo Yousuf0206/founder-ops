@@ -7,6 +7,7 @@ import { platformLabel } from "@/lib/content/platforms";
 import { canCancel, canRetry, type PublishJobStatus } from "@/lib/publish/state";
 import { StatusPill } from "../../status-pill";
 import { cancelJobAction, retryJobAction, runDueNowAction } from "./actions";
+import { btnSecondary, emptyClass, listClass } from "@/app/ui";
 
 type JobRow = {
   id: string;
@@ -66,12 +67,12 @@ export default async function PublishPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-        <Link href="/settings/connections" className="rounded-md border border-line px-3 py-1.5">
+        <Link href="/settings/connections" className={btnSecondary}>
           Connected accounts
         </Link>
         {mayApprove && (
           <form action={runDueNowAction}>
-            <button type="submit" className="rounded-md border border-line px-3 py-1.5">
+            <button type="submit" className={btnSecondary}>
               Run due jobs now
             </button>
           </form>
@@ -79,11 +80,11 @@ export default async function PublishPage() {
       </div>
 
       {jobs.length === 0 ? (
-        <p className="mt-6 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-6`}>
           Nothing published or scheduled yet. Approve a draft, then publish it from its page.
         </p>
       ) : (
-        <ul className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-6`}>
           {jobs.map((job) => (
             <li key={job.id} className="px-4 py-3 text-sm">
               <div className="flex items-start justify-between gap-4">

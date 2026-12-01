@@ -3,6 +3,15 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import {
+  Field,
+  FormError,
+  btnPrimary,
+  formClass,
+  inputClass,
+  selectClass,
+} from "@/app/ui";
+
 import { startAnalysisAction, type StartState } from "./actions";
 
 /**
@@ -10,6 +19,11 @@ import { startAnalysisAction, type StartState } from "./actions";
  *
  * One required field. The goal is optional and must stay optional — a required
  * second field is the beginning of the setup form v3.0.0 deleted.
+ *
+ * The three hand-copied input strings this file used to carry are gone; the box,
+ * its focus border and the 16px mobile text size now come from `app/ui.tsx`.
+ * None of the three had a focus style, so on the product's first screen there
+ * was no way to see which field the keyboard was in.
  */
 
 const GOALS = [
@@ -28,11 +42,12 @@ export function StartForm() {
   const [goal, setGoal] = useState("");
 
   return (
-    <form action={formAction} className="mt-8 flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="url" className="text-sm font-medium">
-          Your product&rsquo;s URL
-        </label>
+    <form action={formAction} className={formClass}>
+      <Field
+        label="Your product’s URL"
+        htmlFor="url"
+        help="We read the page as any visitor would, and respect robots.txt."
+      >
         <input
           id="url"
           name="url"
@@ -41,54 +56,49 @@ export function StartForm() {
           autoFocus
           maxLength={2000}
           placeholder="https://yourproduct.com"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base sm:text-sm"
+          className={inputClass}
         />
-        <p className="text-sm text-muted">
-          We read the page as any visitor would, and respect robots.txt.
-        </p>
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="goal" className="text-sm font-medium">
-          What are you after? <span className="font-normal text-muted">(optional)</span>
-        </label>
+      <Field
+        label="What are you after?"
+        htmlFor="goal"
+        hint={<span className="text-xs text-muted">optional</span>}
+      >
         <select
           id="goal"
           name="goal"
           value={goal}
           onChange={(event) => setGoal(event.target.value)}
-          className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base sm:text-sm"
+          className={selectClass}
         >
-          {GOALS.map((goal) => (
-            <option key={goal.value} value={goal.value}>
-              {goal.label}
+          {GOALS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
-      </div>
+      </Field>
 
       {goal === "other" && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="goal_note" className="text-sm font-medium">
-            What are you after? <span className="font-normal text-muted">(optional)</span>
-          </label>
+        <Field
+          label="What are you after, in your words?"
+          htmlFor="goal_note"
+          hint={<span className="text-xs text-muted">optional</span>}
+          help="We write to this, so a phrase is plenty."
+        >
           <input
             id="goal_note"
             name="goal_note"
             type="text"
             maxLength={120}
             placeholder="e.g. get 20 schools to trial it this term"
-            className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base sm:text-sm"
+            className={inputClass}
           />
-          <p className="text-sm text-muted">We write to this, so a phrase is plenty.</p>
-        </div>
+        </Field>
       )}
 
-      {state.error && (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state.error} />
 
       <Submit />
     </form>
@@ -100,11 +110,8 @@ function Submit() {
 
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-on-accent disabled:opacity-60 sm:w-auto"
-      >
+      <button type="submit" disabled={pending} className={`${btnPrimary} w-full sm:w-auto`}>
+        {pending && <Spinner />}
         {pending ? "Reading your site…" : "Find my growth hurdles"}
       </button>
       {/* NFR-GI-001 is a <2 min budget; say so rather than letting it feel hung. */}
@@ -114,5 +121,34 @@ function Submit() {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * The only moving part in the product, and it earns its place: the button sits
+ * disabled for up to two minutes while the page is fetched and read, and a
+ * static disabled button with changed text is indistinguishable from one that
+ * has stopped responding.
+ *
+ * `animate-spin` is a Tailwind built-in, so there is no keyframe to maintain.
+ * `aria-hidden` because the label beside it already says "Reading your site…"
+ * — announcing a spinner as well would read the same state twice.
+ */
+function Spinner() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="h-3.5 w-3.5 animate-spin"
+      fill="none"
+    >
+      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+      <path
+        d="M14.5 8A6.5 6.5 0 0 0 8 1.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }

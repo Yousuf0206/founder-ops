@@ -7,6 +7,7 @@ import { getProductFacts } from "@/lib/facts/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { platformLabel } from "@/lib/content/platforms";
 import { StatusPill } from "../status-pill";
+import { listClass, panelTight } from "@/app/ui";
 
 /**
  * The Advanced overview (002 T4.6, moved off `/` in P1).
@@ -139,7 +140,7 @@ export default async function AdvancedOverviewPage() {
           {jobs.length === 0 ? (
             <p className="mt-2 text-sm text-muted">Nothing published or scheduled yet.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface">
+            <ul className={`${listClass} mt-2`}>
               {jobs.map((job) => (
                 <li key={job.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <Link href={`/content/${job.draft_id}`} className="min-w-0 truncate">
@@ -184,7 +185,7 @@ export default async function AdvancedOverviewPage() {
 function Stage({ n, title, href, value, warn }: { n: number; title: string; href: string; value: string; warn?: boolean }) {
   return (
     <li>
-      <Link href={href} className="block rounded-lg border border-line bg-surface p-3 hover:bg-ground">
+      <Link href={href} className={`${panelTight} block hover:bg-ground`}>
         <span className="text-xs text-muted">
           {n}. {title}
         </span>

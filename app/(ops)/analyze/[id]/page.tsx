@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import type { AnalysisOutput } from "@/lib/analyze/run";
+import { btnSecondary } from "@/app/ui";
 
 const LABEL_STYLE: Record<string, string> = {
   Fact: "bg-success-soft text-success border-success-line",
@@ -90,7 +91,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
 
           <Link
             href={`/strategy?analysis=${run.id}`}
-            className="w-fit rounded-md border border-line px-3 py-2 text-sm hover:bg-surface"
+            className={`${btnSecondary} w-fit`}
           >
             Build campaign ideas from this →
           </Link>

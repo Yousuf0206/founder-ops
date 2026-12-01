@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { runStrategyAction, type StrategyState } from "./actions";
+import { FormError, FormSuccess, btnPrimary, selectClass } from "@/app/ui";
 
 type Option = { id: string; label: string };
 
@@ -43,8 +44,8 @@ export function StrategyForm({
         evidence quote is found in the source you chose.
       </p>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} />
+      <FormSuccess message={state.done} />
 
       <div>
         <Submit />
@@ -73,7 +74,7 @@ function SourceSelect({
         id={name}
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+        className={selectClass}
       >
         <option value="">None</option>
         {options.map((option) => (
@@ -92,7 +93,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Scoring ideas… (up to 60s)" : "Generate ideas"}
     </button>

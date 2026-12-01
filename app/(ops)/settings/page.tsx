@@ -9,6 +9,7 @@ import { SettingsForm } from "./settings-form";
 import { removeMemberAction, setApprovalRightAction } from "./actions";
 import { IngestSecretForm } from "./ingest-secret-form";
 import { Invitations } from "./invitations";
+import { btnDanger, btnSecondary, btnSmall, listClass, panelClass } from "@/app/ui";
 
 export default async function SettingsPage() {
   const session = await requireSession();
@@ -38,10 +39,10 @@ export default async function SettingsPage() {
       </p>
 
       <nav className="mt-4 flex flex-wrap gap-3 text-sm">
-        <Link href="/settings/modes" className="rounded-md border border-line px-3 py-1.5">
+        <Link href="/settings/modes" className={btnSecondary}>
           Publishing controls →
         </Link>
-        <Link href="/settings/connections" className="rounded-md border border-line px-3 py-1.5">
+        <Link href="/settings/connections" className={btnSecondary}>
           Connected accounts →
         </Link>
       </nav>
@@ -53,7 +54,7 @@ export default async function SettingsPage() {
           used={cap.used}
         />
       ) : (
-        <p className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+        <p className={`${panelClass} mt-6 text-sm text-muted`}>
           Daily AI run cap: {cap.used} of {cap.cap} used today. Only an owner can change
           workspace settings.
         </p>
@@ -66,7 +67,7 @@ export default async function SettingsPage() {
           ends their access to everything in this workspace at once.
         </p>
 
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {(members ?? []).map((member) => {
             const profile = member.profiles as unknown as { email: string } | null;
             const isSelf = member.user_id === session.userId;
@@ -94,7 +95,7 @@ export default async function SettingsPage() {
                       />
                       <button
                         type="submit"
-                        className="rounded-md border border-line px-2 py-1 text-xs"
+                        className={`${btnSecondary} ${btnSmall}`}
                       >
                         {member.can_approve ? "Revoke approval rights" : "Grant approval rights"}
                       </button>
@@ -108,7 +109,7 @@ export default async function SettingsPage() {
                   {owner && !isSelf && (
                     <form action={removeMemberAction}>
                       <input type="hidden" name="membership_id" value={member.id} />
-                      <button type="submit" className="rounded-md border border-danger-line px-2 py-1 text-xs text-danger">
+                      <button type="submit" className={`${btnDanger} ${btnSmall}`}>
                         Remove
                       </button>
                     </form>

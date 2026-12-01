@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { requireSession } from "@/lib/knowledge/repo";
 import { changePasswordSchema, firstIssue } from "@/lib/validation/auth";
+import { FormError, FormSuccess, btnPrimary, inputClass, listClass } from "@/app/ui";
 
 /** Account settings for the signed-in user (not the workspace). */
 export default async function AccountPage({
@@ -41,9 +42,6 @@ export default async function AccountPage({
     redirect("/account?done=1");
   }
 
-  const input =
-    "rounded-md border border-line bg-surface px-3 py-2 text-sm";
-
   return (
     <div className="max-w-sm">
       <h1 className="text-xl font-semibold tracking-tight">Account</h1>
@@ -52,12 +50,10 @@ export default async function AccountPage({
       <section className="mt-8">
         <h2 className="text-sm font-medium">Change password</h2>
 
-        {params.error && (
-          <p role="alert" className="mt-3 text-sm text-danger">
-            {params.error}
-          </p>
-        )}
-        {params.done && <p className="mt-3 text-sm text-success">Password updated.</p>}
+        <div className="mt-3 flex flex-col gap-2">
+          <FormError message={params.error} />
+          <FormSuccess message={params.done ? "Password updated." : null} />
+        </div>
 
         <form action={changePassword} className="mt-3 flex flex-col gap-3">
           <label className="text-sm" htmlFor="current">
@@ -70,7 +66,7 @@ export default async function AccountPage({
             required
             maxLength={72}
             autoComplete="current-password"
-            className={input}
+            className={inputClass}
           />
           <label className="text-sm" htmlFor="password">
             New password
@@ -83,7 +79,7 @@ export default async function AccountPage({
             minLength={8}
             maxLength={72}
             autoComplete="new-password"
-            className={input}
+            className={inputClass}
           />
           <label className="text-sm" htmlFor="confirm">
             Confirm new password
@@ -96,11 +92,11 @@ export default async function AccountPage({
             minLength={8}
             maxLength={72}
             autoComplete="new-password"
-            className={input}
+            className={inputClass}
           />
           <button
             type="submit"
-            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+            className={btnPrimary}
           >
             Update password
           </button>
@@ -109,7 +105,7 @@ export default async function AccountPage({
 
       <section className="mt-10">
         <h2 className="text-sm font-medium">Your workspaces</h2>
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        <ul className={`${listClass} mt-3 text-sm`}>
           {session.memberships.map((m) => (
             <li key={m.workspaceId} className="flex items-center justify-between px-4 py-3">
               <span className="font-medium">{m.workspaceName}</span>

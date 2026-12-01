@@ -53,7 +53,7 @@ export default async function ResetPasswordPage({
   return (
     <AuthShell>
       <AuthCard title="Choose a new password" subtitle={`For ${user.email}`}>
-        <FormError message={params.error} />
+        <FormError message={params.error} className="mt-5" />
 
         <form action={setNewPassword} className="mt-5 flex flex-col gap-4">
           <Field

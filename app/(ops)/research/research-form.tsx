@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { runResearchAction, type ResearchState } from "./actions";
+import { FormError, btnPrimary, inputClass, textareaClass } from "@/app/ui";
 
 export function ResearchForm({ disabled }: { disabled?: string }) {
   const [state, formAction] = useActionState<ResearchState, FormData>(
@@ -30,7 +31,7 @@ export function ResearchForm({ disabled }: { disabled?: string }) {
           name="title"
           maxLength={200}
           placeholder="Q3 competitor sweep"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </div>
 
@@ -47,11 +48,11 @@ export function ResearchForm({ disabled }: { disabled?: string }) {
           name="notes"
           rows={14}
           required
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm"
+          className={`${textareaClass} font-mono`}
         />
       </div>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <div>
         <Submit />
@@ -66,7 +67,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Analysing… (up to 60s)" : "Run research"}
     </button>

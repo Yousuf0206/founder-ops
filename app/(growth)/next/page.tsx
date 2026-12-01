@@ -5,6 +5,7 @@ import { getOpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { platformLabel } from "@/lib/content/platforms";
 import type { PublishJobStatus } from "@/lib/publish/state";
+import { Badge, EmptyState, PageHeader, Section, rowClass, type Tone } from "@/app/ui";
 
 /**
  * Next — destination 5 of 5 (004 T-2.2; spec 003 T-D1).
@@ -37,21 +38,27 @@ type JobRow = {
   content_drafts: { topic: string } | null;
 };
 
-/** Plain-language status, since this screen is read by founders, not operators. */
-function statusLine(job: JobRow): string {
+/**
+ * Plain-language status, since this screen is read by founders, not operators.
+ *
+ * The tone is returned alongside the words rather than derived at the call
+ * site: a receipt saying "Failed" in the same grey as one saying "Published" is
+ * the single thing this screen exists to make obvious.
+ */
+function statusLine(job: JobRow): { label: string; tone: Tone } {
   switch (job.status) {
     case "published":
-      return "Published";
+      return { label: "Published", tone: "success" };
     case "failed":
-      return job.platform_error ? `Failed — ${job.platform_error}` : "Failed";
+      return { label: "Failed", tone: "danger" };
     case "blocked":
-      return "Held back by a safety check";
+      return { label: "Held back by a safety check", tone: "warn" };
     case "cancelled":
-      return "Cancelled";
+      return { label: "Cancelled", tone: "neutral" };
     case "publishing":
-      return "Sending now";
+      return { label: "Sending now", tone: "info" };
     default:
-      return "Waiting to send";
+      return { label: "Waiting to send", tone: "pending" };
   }
 }
 
@@ -154,67 +161,86 @@ export default async function NextPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">What came of it</h1>
-      <p className="mt-1 text-sm text-muted">
-        {published.length === 0
-          ? "No post has gone out yet. The receipts land here when they do."
-          : `${published.length} post${published.length === 1 ? "" : "s"} published from this workspace.`}
-      </p>
+      <PageHeader
+        title="What came of it"
+        lead={
+          published.length === 0
+            ? "No post has gone out yet. The receipts land here when they do."
+            : `${published.length} post${published.length === 1 ? "" : "s"} published from this workspace.`
+        }
+      />
 
-      <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Receipts</h2>
-
+      <Section title="Receipts">
         {jobs.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
-            Nothing has been sent or scheduled yet.
-          </p>
+          <EmptyState>Nothing has been sent or scheduled yet.</EmptyState>
         ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {jobs.map((job) => (
-              <li
-                key={job.id}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-line bg-surface p-4"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    {job.content_drafts?.topic ?? "Untitled post"}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {platformLabel(job.platform)} · {statusLine(job)}
-                  </p>
-                </div>
-                {job.permalink && (
-                  <a
-                    href={job.permalink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-ink underline"
-                  >
-                    View post
-                  </a>
-                )}
-              </li>
-            ))}
+          <ul className="flex flex-col gap-2">
+            {jobs.map((job) => {
+              const status = statusLine(job);
+              return (
+                <li
+                  key={job.id}
+                  className={`${rowClass} flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {job.content_drafts?.topic ?? "Untitled post"}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <Badge tone={status.tone}>{status.label}</Badge>
+                      <span>{platformLabel(job.platform)}</span>
+                      {/* The platform's own words, when it refused. A founder
+                          cannot act on "Failed"; they can act on "the token
+                          expired". */}
+                      {job.status === "failed" && job.platform_error && (
+                        <span className="text-danger">{job.platform_error}</span>
+                      )}
+                    </p>
+                  </div>
+                  {job.permalink && (
+                    <a
+                      href={job.permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-accent underline underline-offset-2"
+                    >
+                      View post
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
-      </section>
+      </Section>
 
-      <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Do next</h2>
-        <ul className="mt-3 flex flex-col gap-2">
-          {actions.map((action) => (
+      <Section title="Do next">
+        <ul className="flex flex-col gap-2">
+          {actions.map((action, index) => (
             <li key={action.href + action.label}>
+              {/*
+                The first action is the one the loop is actually blocked on, so
+                it is the only one that looks like a destination. The other two
+                are always available and must not compete with it.
+              */}
               <Link
                 href={action.href}
-                className="block rounded-lg border border-line bg-surface p-4 hover:border-ink"
+                className={`${rowClass} flex items-center justify-between gap-4 ${
+                  index === 0 ? "border-accent/40 bg-accent/5" : ""
+                }`}
               >
-                <p className="text-sm font-medium">{action.label}</p>
-                <p className="mt-1 text-sm text-muted">{action.detail}</p>
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">{action.label}</span>
+                  <span className="mt-1 block text-sm text-muted">{action.detail}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-muted">
+                  →
+                </span>
               </Link>
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
     </div>
   );
 }

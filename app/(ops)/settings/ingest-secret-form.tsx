@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { rotateIngestSecretAction, type IngestSecretState } from "./actions";
+import { FormError, btnSecondary, panelTight } from "@/app/ui";
 
 export function IngestSecretForm({ hasSecret }: { hasSecret: boolean }) {
   const [state, action, pending] = useActionState<IngestSecretState, FormData>(
@@ -13,7 +14,7 @@ export function IngestSecretForm({ hasSecret }: { hasSecret: boolean }) {
   return (
     <div className="mt-3">
       {state.secret ? (
-        <div className="rounded-lg border border-line bg-surface p-3 text-sm">
+        <div className={`${panelTight} text-sm`}>
           <p className="font-medium">Copy this secret now. It will not be shown again.</p>
           <code className="mt-2 block break-all text-xs">{state.secret}</code>
         </div>
@@ -29,13 +30,13 @@ export function IngestSecretForm({ hasSecret }: { hasSecret: boolean }) {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md border border-line px-3 py-2 text-sm font-medium hover:bg-surface disabled:opacity-60"
+            className={btnSecondary}
           >
             {pending ? "Generating…" : hasSecret ? "Replace secret" : "Generate secret"}
           </button>
         </form>
       )}
-      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} className="mt-2" />
     </div>
   );
 }

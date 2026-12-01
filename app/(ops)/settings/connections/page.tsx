@@ -7,6 +7,7 @@ import { platformConfigured } from "@/lib/connectors/configured";
 import { LIVE_PUBLISH_PLATFORMS, publishWithheldReason } from "@/lib/connectors/registry";
 import { PLATFORM_LABELS, SOCIAL_PLATFORMS } from "@/lib/content/platforms";
 import { disconnectAccountAction, setAccountAutoAction } from "./actions";
+import { FormError, FormSuccess, btnPrimary, btnSecondary, btnSmall, emptyClass, listClass } from "@/app/ui";
 
 type AccountRow = {
   id: string;
@@ -80,16 +81,10 @@ export default async function ConnectionsPage({
         before you approve it rather than after. Copy still works everywhere.
       </p>
 
-      {params.error && (
-        <p role="alert" className="mt-6 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
-          {params.error}
-        </p>
-      )}
-      {params.connected && (
-        <p className="mt-6 rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success">
-          Connected {params.connected}.
-        </p>
-      )}
+      <div className="mt-6 flex flex-col gap-2">
+        <FormError message={params.error} />
+        <FormSuccess message={params.connected ? `Connected ${params.connected}.` : null} />
+      </div>
 
       {!keyConfigured && (
         <p className="mt-6 rounded-lg border border-warn-line bg-warn-soft p-3 text-sm">
@@ -100,11 +95,11 @@ export default async function ConnectionsPage({
       <section className="mt-8">
         <h2 className="text-sm font-medium">Accounts</h2>
         {accounts.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+          <p className={`${emptyClass} mt-3`}>
             No accounts connected.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+          <ul className={`${listClass} mt-3`}>
             {accounts.map((account) => (
               <li key={account.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                 <span>
@@ -123,14 +118,14 @@ export default async function ConnectionsPage({
                       <form action={setAccountAutoAction}>
                         <input type="hidden" name="account_id" value={account.id} />
                         <input type="hidden" name="auto_enabled" value={account.auto_enabled ? "false" : "true"} />
-                        <button type="submit" className="rounded-md border border-line px-2 py-1 text-xs">
+                        <button type="submit" className={`${btnSecondary} ${btnSmall}`}>
                           {account.auto_enabled ? "Auto: on — turn off" : "Auto: off — turn on"}
                         </button>
                       </form>
                     )}
                     <form action={disconnectAccountAction}>
                       <input type="hidden" name="account_id" value={account.id} />
-                      <button type="submit" className="rounded-md border border-line px-2 py-1 text-xs">
+                      <button type="submit" className={`${btnSecondary} ${btnSmall}`}>
                         Disconnect
                       </button>
                     </form>
@@ -181,7 +176,7 @@ export default async function ConnectionsPage({
                       {ready && (
                         <a
                           href={`/api/ops/connections/${platform}`}
-                          className="rounded-md border border-line px-3 py-1.5 text-xs font-medium"
+                          className={`${btnSecondary} ${btnSmall}`}
                         >
                           Connect anyway
                         </a>
@@ -191,7 +186,7 @@ export default async function ConnectionsPage({
                     // A plain anchor: this starts a redirect flow and must never be prefetched.
                     <a
                       href={`/api/ops/connections/${platform}`}
-                      className="shrink-0 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent"
+                      className={`${btnPrimary} ${btnSmall} shrink-0`}
                     >
                       Connect
                     </a>

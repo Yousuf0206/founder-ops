@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { btnSecondary } from "@/app/ui";
+
 import { retryPublishAction, type InstantPublishState } from "./actions";
 
 /**
@@ -32,7 +34,7 @@ export function RetryJob({ jobId }: { jobId: string }) {
 function RetryButton() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="text-sm underline disabled:opacity-60">
+    <button type="submit" disabled={pending} className={`${btnSecondary} px-3 py-1.5 text-xs`}>
       {pending ? "Retrying…" : "Try again"}
     </button>
   );

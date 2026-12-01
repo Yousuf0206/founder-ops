@@ -3,6 +3,7 @@ import { requestOrigin } from "@/lib/http/origin";
 
 import { revokeInvitationAction } from "./actions";
 import { InviteForm } from "./invite-form";
+import { btnSecondary, btnSmall, listClass } from "@/app/ui";
 
 /** Owner-only: invite members and manage pending invitation links. */
 export async function Invitations({ workspaceId }: { workspaceId: string }) {
@@ -30,7 +31,7 @@ export async function Invitations({ workspaceId }: { workspaceId: string }) {
       <InviteForm />
 
       {(pending ?? []).length > 0 && (
-        <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-4`}>
           {(pending ?? []).map((invite) => {
             const expired = new Date(invite.expires_at).getTime() <= now;
             return (
@@ -47,7 +48,7 @@ export async function Invitations({ workspaceId }: { workspaceId: string }) {
                     <input type="hidden" name="invitation_id" value={invite.id} />
                     <button
                       type="submit"
-                      className="rounded-md border border-line px-2 py-1 text-xs"
+                      className={`${btnSecondary} ${btnSmall}`}
                     >
                       Revoke
                     </button>
