@@ -9,6 +9,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import { priorityScore, rankIdeas, type Evidence } from "@/lib/strategy/score";
 import { discardIdeaAction } from "./actions";
 import { StrategyForm } from "./strategy-form";
+import { Badge, btnPrimary, btnSmall, emptyClass, panelClass } from "@/app/ui";
 
 type IdeaRow = {
   id: string;
@@ -96,21 +97,21 @@ export default async function StrategyPage({
 
       <h2 className="mt-10 text-sm font-medium">Ideas, highest priority first</h2>
       {ranked.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No ideas yet.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {ranked.map((idea) => (
-            <li key={idea.id} className="rounded-lg border border-line bg-surface p-4">
+            <li key={idea.id} className={panelClass}>
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-semibold">{idea.title}</h3>
                   {idea.angle && <p className="mt-1 text-sm text-muted">{idea.angle}</p>}
                 </div>
-                <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs">
+                <Badge>
                   priority {priorityScore(idea)}
-                </span>
+                </Badge>
               </div>
 
               <p className="mt-2 text-xs text-muted">
@@ -131,7 +132,7 @@ export default async function StrategyPage({
                 <div className="mt-3 flex items-center gap-3">
                   <Link
                     href={`/content?idea=${idea.id}`}
-                    className="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-on-accent"
+                    className={`${btnPrimary} ${btnSmall}`}
                   >
                     Draft assets
                   </Link>

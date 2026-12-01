@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { createInvitationAction, type InviteState } from "./actions";
+import { FormError, FormSuccess, btnPrimary, controlClass, selectClass } from "@/app/ui";
 
 export function InviteForm() {
   const [state, action, pending] = useActionState<InviteState, FormData>(
@@ -22,7 +23,7 @@ export function InviteForm() {
           type="email"
           required
           placeholder="teammate@example.com"
-          className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={`${controlClass} min-w-0 flex-1`}
         />
         <label htmlFor="invite-role" className="sr-only">
           Role
@@ -31,7 +32,7 @@ export function InviteForm() {
           id="invite-role"
           name="role"
           defaultValue="editor"
-          className="rounded-md border border-line bg-surface px-2 py-2 text-sm"
+          className={selectClass}
         >
           <option value="editor">Editor</option>
           <option value="viewer">Viewer</option>
@@ -39,13 +40,13 @@ export function InviteForm() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+          className={btnPrimary}
         >
           {pending ? "Inviting…" : "Invite"}
         </button>
       </div>
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} />
+      <FormSuccess message={state.done} />
     </form>
   );
 }

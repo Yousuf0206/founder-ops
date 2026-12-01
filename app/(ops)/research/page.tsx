@@ -6,6 +6,7 @@ import { capStatus } from "@/lib/ai/run";
 import { isProviderConfigured } from "@/lib/ai/provider";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { ResearchForm } from "./research-form";
+import { emptyClass, listClass } from "@/app/ui";
 
 export default async function ResearchPage() {
   const session = await requireSession();
@@ -56,11 +57,11 @@ export default async function ResearchPage() {
 
       <h2 className="mt-10 text-sm font-medium">Reports</h2>
       {(reports ?? []).length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No reports yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {(reports ?? []).map((report) => (
             <li key={report.id}>
               <Link

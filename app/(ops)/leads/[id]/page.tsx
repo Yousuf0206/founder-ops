@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import { StageForm } from "./stage-form";
 import { canWrite } from "@/lib/auth/session";
 import { addLeadTaskAction, toggleLeadTaskAction } from "../actions";
+import { btnSecondary, controlClass, panelClass, panelTight } from "@/app/ui";
 
 type Task = { id: string; note: string; done: boolean; created_at: string };
 
@@ -43,7 +44,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         {lead.seen_count > 1 && ` · seen ${lead.seen_count} times`}
       </p>
 
-      <dl className="mt-6 grid grid-cols-3 gap-4 rounded-lg border border-line bg-surface p-4 text-sm">
+      <dl className={`${panelClass} mt-6 grid grid-cols-3 gap-4 text-sm`}>
         <Cell label="Segment" value={lead.segment} />
         <Cell label="Intent" value={lead.intent} />
         <Cell label="Score" value={`${lead.score} / 100`} />
@@ -58,7 +59,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
       <section className="mt-6">
         <h2 className="text-sm font-medium">Message</h2>
-        <p className="mt-1 whitespace-pre-wrap rounded-lg border border-line bg-surface p-3 text-sm">
+        <p className={`${panelTight} mt-1 whitespace-pre-wrap text-sm`}>
           {lead.message || <span className="text-muted">(empty)</span>}
         </p>
       </section>
@@ -78,7 +79,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {((tasks ?? []) as Task[]).map((task) => (
-              <li key={task.id} className="flex items-start justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
+              <li key={task.id} className={`${panelTight} flex items-start justify-between gap-3 text-sm`}>
                 <span className={task.done ? "text-muted line-through" : ""}>{task.note}</span>
                 {writer && (
                   <form action={toggleLeadTaskAction}>
@@ -107,9 +108,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               required
               maxLength={2000}
               placeholder="Call back Thursday about the school plan"
-              className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+              className={`${controlClass} min-w-0 flex-1`}
             />
-            <button type="submit" className="rounded-md border border-line px-3 py-2 text-sm">
+            <button type="submit" className={btnSecondary}>
               Add task
             </button>
           </form>

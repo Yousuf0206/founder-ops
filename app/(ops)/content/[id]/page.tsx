@@ -10,6 +10,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import { StatusPill } from "../../status-pill";
 import { DecisionPanel } from "./decision-panel";
 import { PublishPanel } from "./publish-panel";
+import { panelClass, panelTight } from "@/app/ui";
 
 type JobRow = {
   id: string;
@@ -69,7 +70,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
 
       {/* 002 T1.10 / US3 AC5: drafting works everywhere; publishing needs a live connector. */}
       {!live && (
-        <p className="mt-4 rounded-lg border border-line bg-surface p-3 text-sm text-muted">
+        <p className={`${panelTight} mt-4 text-sm text-muted`}>
           Draft only — there is no publish connector for {platformLabel(draft.platform)} yet. Once
           approved, copy it and post it yourself.
         </p>
@@ -92,7 +93,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
       {mayApprove ? (
         <DecisionPanel draftId={draft.id} payload={draft.payload_json} status={draft.status} />
       ) : (
-        <p className="mt-8 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+        <p className={`${panelClass} mt-8 text-sm text-muted`}>
           You do not have approval rights in this workspace.
         </p>
       )}
@@ -110,7 +111,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
           <h2 className="text-sm font-medium">Publish history</h2>
           <ul className="mt-2 flex flex-col gap-2">
             {((jobs ?? []) as JobRow[]).map((job) => (
-              <li key={job.id} className="rounded-lg border border-line bg-surface p-3 text-sm">
+              <li key={job.id} className={`${panelTight} text-sm`}>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted">{new Date(job.scheduled_for).toLocaleString()}</span>
                   <StatusPill status={job.status} />
@@ -134,7 +135,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
             {approvals.map((approval) => (
               <li
                 key={approval.id}
-                className="rounded-lg border border-line bg-surface p-3 text-sm"
+                className={`${panelTight} text-sm`}
               >
                 <span className="font-medium">{approval.status.replace(/_/g, " ")}</span>
                 <span className="text-muted">
@@ -175,7 +176,7 @@ function Block({ title, children }: { title: string; children: string }) {
   return (
     <section>
       <h2 className="text-sm font-medium">{title}</h2>
-      <p className="mt-1 whitespace-pre-wrap rounded-lg border border-line bg-surface p-3 text-sm">
+      <p className={`${panelTight} mt-1 whitespace-pre-wrap text-sm`}>
         {children}
       </p>
     </section>
@@ -187,7 +188,7 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
   return (
     <section>
       <h2 className="text-sm font-medium">{title}</h2>
-      <ul className="mt-1 list-inside list-disc rounded-lg border border-line bg-surface p-3 text-sm">
+      <ul className={`${panelTight} mt-1 list-inside list-disc text-sm`}>
         {items.map((item, index) => (
           <li key={index}>{item}</li>
         ))}

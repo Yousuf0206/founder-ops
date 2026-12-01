@@ -6,6 +6,7 @@ import { getClaimSet, requireSession } from "@/lib/knowledge/repo";
 import { hasApprovedClaims, hasProductFacts } from "@/lib/prompts/assemble";
 import { getProductFacts } from "@/lib/facts/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
+import { listClass } from "@/app/ui";
 
 /**
  * Help — the team manual, in the app, one click from where something refused.
@@ -49,7 +50,7 @@ export default async function HelpPage() {
 
       <section className="mt-8">
         <h2 className="text-sm font-medium">Your workspace right now</h2>
-        <dl className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        <dl className={`${listClass} mt-3 text-sm`}>
           <Row label="Workspace">
             {workspaceName} <span className="ml-2 text-xs text-muted">{workspace?.plan} plan</span>
           </Row>
@@ -103,7 +104,7 @@ export default async function HelpPage() {
           </Link>
           .
         </p>
-        <dl className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        <dl className={`${listClass} mt-3 text-sm`}>
           <Row label="Draft only">
             Nothing publishes. Approved drafts are copied out and posted by hand.
           </Row>
@@ -210,7 +211,7 @@ export default async function HelpPage() {
 
       <section className="mt-10">
         <h2 className="text-sm font-medium">When something stops</h2>
-        <dl className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        <dl className={`${listClass} mt-3 text-sm`}>
           <Row label="Generation refuses">
             Neither approved claims nor product facts. Paste your URL at Start, or add a claim
             under Knowledge. A bot that declines is recoverable; one that invents is not.

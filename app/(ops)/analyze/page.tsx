@@ -7,6 +7,7 @@ import { isProviderConfigured } from "@/lib/ai/provider";
 import { hasApprovedClaims } from "@/lib/prompts/assemble";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { AnalyzeForm } from "./analyze-form";
+import { emptyClass, listClass } from "@/app/ui";
 
 export default async function AnalyzePage() {
   const session = await requireSession();
@@ -55,11 +56,11 @@ export default async function AnalyzePage() {
 
       <h2 className="mt-10 text-sm font-medium">Analyses</h2>
       {(runs ?? []).length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No analyses yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {(runs ?? []).map((run) => (
             <li key={run.id}>
               <Link

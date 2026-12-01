@@ -5,6 +5,7 @@ import { canWrite } from "@/lib/auth/session";
 import { getDoc, requireSession } from "@/lib/knowledge/repo";
 import { deleteDocAction, updateDocAction } from "../actions";
 import { DocForm } from "../doc-form";
+import { panelClass } from "@/app/ui";
 
 export default async function DocPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -60,7 +61,7 @@ function ReadOnlyDoc({
           ? `verified ${new Date(doc.last_verified_at).toLocaleDateString()}`
           : "never verified"}
       </p>
-      <div className="mt-6 whitespace-pre-wrap rounded-lg border border-line bg-surface p-4 text-sm">
+      <div className={`${panelClass} mt-6 whitespace-pre-wrap text-sm`}>
         {doc.body || <span className="text-muted">(empty)</span>}
       </div>
       <p className="mt-4 text-xs text-muted">

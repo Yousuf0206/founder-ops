@@ -84,7 +84,7 @@ export default async function ForgotPasswordPage({
           </p>
         ) : (
           <>
-            <FormError message={params.error} />
+            <FormError message={params.error} className="mt-5" />
 
             <form action={sendResetLink} className="mt-5 flex flex-col gap-4">
               <Field label="Email" htmlFor="email">

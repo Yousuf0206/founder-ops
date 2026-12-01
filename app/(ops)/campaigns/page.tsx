@@ -7,6 +7,7 @@ import { isProviderConfigured } from "@/lib/ai/provider";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import { CampaignForm } from "./campaign-forms";
 import { StatusPill } from "../status-pill";
+import { emptyClass, listClass } from "@/app/ui";
 
 export default async function CampaignsPage() {
   const session = await requireSession();
@@ -51,11 +52,11 @@ export default async function CampaignsPage() {
 
       <h2 className="mt-10 text-sm font-medium">Campaigns</h2>
       {(campaigns ?? []).length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           No campaigns yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-3`}>
           {(campaigns ?? []).map((campaign) => (
             <li key={campaign.id}>
               <Link

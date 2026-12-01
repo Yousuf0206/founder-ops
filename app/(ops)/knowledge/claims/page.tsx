@@ -3,6 +3,7 @@ import Link from "next/link";
 import { canWrite } from "@/lib/auth/session";
 import { getClaimSet, requireSession } from "@/lib/knowledge/repo";
 import { ClaimsForm } from "./claims-form";
+import { panelClass } from "@/app/ui";
 
 export default async function ClaimsPage() {
   const session = await requireSession();
@@ -48,7 +49,7 @@ function ReadOnlyClaims({
       <ClaimList title="Forbidden claims" claims={forbidden} />
       <section>
         <h2 className="text-sm font-medium">Brand voice</h2>
-        <p className="mt-2 whitespace-pre-wrap rounded-lg border border-line bg-surface p-4 text-sm">
+        <p className={`${panelClass} mt-2 whitespace-pre-wrap text-sm`}>
           {brandVoice.trim() || <span className="text-muted">Not set</span>}
         </p>
       </section>
@@ -66,7 +67,7 @@ function ClaimList({ title, claims }: { title: string; claims: string[] }) {
       {claims.length === 0 ? (
         <p className="mt-2 text-sm text-muted">None defined.</p>
       ) : (
-        <ul className="mt-2 list-inside list-disc rounded-lg border border-line bg-surface p-4 text-sm">
+        <ul className={`${panelClass} mt-2 list-inside list-disc text-sm`}>
           {claims.map((claim) => (
             <li key={claim}>{claim}</li>
           ))}

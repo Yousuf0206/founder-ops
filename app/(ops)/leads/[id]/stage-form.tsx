@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { setStageAction, type StageState } from "../actions";
+import { FormError, FormSuccess, btnSecondary, selectClass } from "@/app/ui";
 
 const STAGES = [
   "new",
@@ -34,7 +35,7 @@ export function StageForm({ leadId, stage }: { leadId: string; stage: string }) 
           id="stage"
           name="stage"
           defaultValue={stage}
-          className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={selectClass}
         >
           {STAGES.map((option) => (
             <option key={option} value={option}>
@@ -44,7 +45,7 @@ export function StageForm({ leadId, stage }: { leadId: string; stage: string }) 
         </select>
         <button
           type="submit"
-          className="rounded-md border border-line px-3 py-2 text-sm"
+          className={btnSecondary}
         >
           Update
         </button>
@@ -55,8 +56,8 @@ export function StageForm({ leadId, stage }: { leadId: string; stage: string }) 
         nothing.
       </p>
 
-      {state.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="mt-2 text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} className="mt-2" />
+      <FormSuccess message={state.done} className="mt-2" />
     </form>
   );
 }

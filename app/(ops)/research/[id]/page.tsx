@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
 import type { ResearchOutput } from "@/lib/ai/research";
+import { panelClass } from "@/app/ui";
 
 const LABEL_STYLE: Record<string, string> = {
   Fact: "bg-success-soft text-success border-success-line",
@@ -50,7 +51,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <summary className="cursor-pointer text-sm text-muted">
           Source notes
         </summary>
-        <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg border border-line bg-surface p-4 text-xs">
+        <pre className={`${panelClass} mt-2 overflow-x-auto whitespace-pre-wrap text-xs`}>
           {report.input_blob}
         </pre>
       </details>
@@ -66,7 +67,7 @@ function ReportBody({ output }: { output: ResearchOutput }) {
       {output.opportunities.map((opportunity, index) => (
         <section
           key={`${opportunity.title}-${index}`}
-          className="mt-6 rounded-lg border border-line bg-surface p-4"
+          className={`${panelClass} mt-6`}
         >
           <h2 className="text-sm font-semibold">
             {opportunity.rank ? `${opportunity.rank}. ` : ""}

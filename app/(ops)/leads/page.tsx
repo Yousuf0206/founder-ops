@@ -2,12 +2,18 @@ import Link from "next/link";
 
 import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
+import { Badge, emptyClass, listClass, type Tone } from "@/app/ui";
 
-const INTENT_STYLE: Record<string, string> = {
-  high: "border-success-line bg-success-soft text-success",
-  medium: "border-warn-line bg-warn-soft text-warn",
-  low: "border-line text-muted",
-  unknown: "border-line text-muted",
+/*
+ * A third copy of the tone table lived here, mapping lead intent to the same
+ * literal colour strings as the status pill and app/ui.tsx. Only the mapping is
+ * this screen's business; the colours are not.
+ */
+const INTENT_TONE: Record<string, Tone> = {
+  high: "success",
+  medium: "warn",
+  low: "neutral",
+  unknown: "neutral",
 };
 
 export default async function LeadsPage() {
@@ -30,13 +36,13 @@ export default async function LeadsPage() {
       </p>
 
       {(leads ?? []).length === 0 ? (
-        <p className="mt-6 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-6`}>
           No leads yet. Point a form at{" "}
           <code className="text-xs">POST /api/ops/leads/ingest</code> with this workspace&rsquo;s
           ingest secret.
         </p>
       ) : (
-        <ul className="mt-6 divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className={`${listClass} mt-6`}>
           {(leads ?? []).map((lead) => (
             <li key={lead.id}>
               <Link
@@ -54,13 +60,7 @@ export default async function LeadsPage() {
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="text-xs text-muted">{lead.score}</span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-xs ${
-                      INTENT_STYLE[lead.intent] ?? ""
-                    }`}
-                  >
-                    {lead.intent}
-                  </span>
+                  <Badge tone={INTENT_TONE[lead.intent] ?? "neutral"}>{lead.intent}</Badge>
                 </span>
               </Link>
             </li>

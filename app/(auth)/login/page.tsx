@@ -161,7 +161,7 @@ export default async function LoginPage({
             : "Sign in to run your first analysis."
         }
       >
-        <FormError message={params.error} />
+        <FormError message={params.error} className="mt-5" />
 
         <form action={signInWithGoogle} className="mt-5">
           <input type="hidden" name="next" value={next} />

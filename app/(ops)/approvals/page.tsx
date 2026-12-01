@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/knowledge/repo";
 import { callerCanApprove, listDrafts } from "@/lib/approvals/repo";
 import { StatusPill } from "../status-pill";
+import { emptyClass, listClass, panelClass } from "@/app/ui";
 
 export default async function ApprovalsPage() {
   const session = await requireSession();
@@ -23,7 +24,7 @@ export default async function ApprovalsPage() {
       </p>
 
       {!mayApprove && (
-        <p className="mt-4 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+        <p className={`${panelClass} mt-4 text-sm text-muted`}>
           You can read this queue but not decide on it. An owner can grant approval rights in
           Settings.
         </p>
@@ -33,7 +34,7 @@ export default async function ApprovalsPage() {
         Pending{pending.length > 0 && ` (${pending.length})`}
       </h2>
       {pending.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+        <p className={`${emptyClass} mt-3`}>
           Nothing is waiting for review.
         </p>
       ) : (
@@ -56,7 +57,7 @@ function DraftList({
   drafts: Awaited<ReturnType<typeof listDrafts>>;
 }) {
   return (
-    <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+    <ul className={`${listClass} mt-3`}>
       {drafts.map((draft) => (
         <li key={draft.id}>
           <Link

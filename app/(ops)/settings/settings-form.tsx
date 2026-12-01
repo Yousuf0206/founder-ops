@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { saveSettingsAction, type SettingsState } from "./actions";
+import { FormError, FormSuccess, btnPrimary, controlClass, inputClass } from "@/app/ui";
 
 export function SettingsForm({
   cap,
@@ -34,7 +35,7 @@ export function SettingsForm({
           min={0}
           max={10000}
           defaultValue={cap}
-          className="w-32 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={`${controlClass} w-32`}
         />
       </div>
 
@@ -51,17 +52,17 @@ export function SettingsForm({
           type="email"
           defaultValue={notifyEmail}
           placeholder="owner@example.com"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </div>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} />
+      <FormSuccess message={state.done} />
 
       <div>
         <button
           type="submit"
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+          className={btnPrimary}
         >
           Save settings
         </button>

@@ -23,20 +23,36 @@ const read = (path: string) => readFileSync(root + path, "utf8");
 
 describe("the default signed-in surface", () => {
   const layout = read("app/(growth)/layout.tsx");
+  /*
+   * NAV moved out of the layout and into `growth-nav.tsx` when the links gained
+   * an active state: marking the current destination needs `usePathname`, and
+   * the layout is a server component because it reads the session. The contract
+   * is unchanged and is still asserted against the source — only the file
+   * holding the list moved.
+   */
+  const nav = read("app/(growth)/growth-nav.tsx");
 
   it("exposes exactly two primary destinations: Start and Results (SC-04)", () => {
-    const nav = layout.slice(layout.indexOf("const NAV = ["), layout.indexOf("] as const;"));
-    const hrefs = [...nav.matchAll(/href: "([^"]+)"/g)].map((match) => match[1]);
+    const list = nav.slice(nav.indexOf("const NAV = ["), nav.indexOf("] as const;"));
+    const hrefs = [...list.matchAll(/href: "([^"]+)"/g)].map((match) => match[1]);
 
     expect(hrefs).toEqual(["/start", "/results"]);
   });
 
   it("keeps Advanced out of the primary nav (constitution R2)", () => {
-    const nav = layout.slice(layout.indexOf("const NAV = ["), layout.indexOf("] as const;"));
+    const list = nav.slice(nav.indexOf("const NAV = ["), nav.indexOf("] as const;"));
 
-    expect(nav).not.toContain("/advanced");
+    expect(list).not.toContain("/advanced");
     // Reachable, but from the footer only.
     expect(layout).toContain('href="/advanced"');
+    expect(layout).not.toContain("const NAV = [");
+  });
+
+  it("offers a way out of the account (the simple path owns sign-out)", () => {
+    // Until the shell carried this, the only sign-out in the app was in the ops
+    // header, behind a footer link captioned "Advanced" — so a founder who
+    // never left Start and Results could not end their session.
+    expect(layout).toContain('action="/auth/sign-out"');
   });
 });
 

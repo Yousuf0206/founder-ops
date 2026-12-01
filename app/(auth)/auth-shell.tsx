@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Mark, cardClass } from "@/app/ui";
+
 /**
  * The shell every signed-out screen sits in (login, forgot-password,
- * reset-password).
+ * reset-password, invite, onboarding).
  *
  * Before this, each of those pages was a bare column of left-aligned text on a
  * flat background: no surface, no border, nothing that said "this is a product".
@@ -11,6 +13,13 @@ import type { ReactNode } from "react";
  * Google button, which read as the panel. A visitor's first impression of the
  * app — and a platform reviewer's only impression, since this is the one screen
  * reachable without an account — was of something unfinished.
+ *
+ * What stays here is only what is specific to being signed out: the centred
+ * single-column layout, the mark above the card, and the legal footer. The card
+ * surface, the field, the error panel and the input treatment moved to
+ * `app/ui.tsx`, because they were the whole design system and no screen outside
+ * this route group could reach them. They are re-exported below so the five
+ * importing screens did not have to change.
  *
  * `min-h-dvh` rather than `min-h-screen`: `vh` on mobile is the viewport
  * *without* browser chrome, so a centred column measured against it is pushed
@@ -57,7 +66,13 @@ export function AuthShell({
   );
 }
 
-/** The card itself: the surface the form lives on. */
+/**
+ * The card itself: the surface the form lives on.
+ *
+ * Its own `h1`, because a signed-out screen has no page header above it — the
+ * card title *is* the page title. Elsewhere in the app that role belongs to
+ * `PageHeader` and a `Card` carries an `h2`.
+ */
 export function AuthCard({
   title,
   subtitle,
@@ -68,7 +83,7 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)] sm:p-7">
+    <div className={cardClass}>
       <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
       {subtitle && <div className="mt-1.5 text-sm text-muted">{subtitle}</div>}
       {children}
@@ -76,70 +91,8 @@ export function AuthCard({
   );
 }
 
-/**
- * One error presentation for every auth screen.
- *
- * It was `text-red-600` loose text, sitting above the Google button — far from
- * the fields it was about, and easy to read as body copy. A tinted panel with a
- * border reads as a thing that went wrong, and `role="alert"` announces it.
+/*
+ * Re-exported from the shared vocabulary. These were defined here, which is why
+ * the rest of the app went without them; `app/ui.tsx` owns them now.
  */
-export function FormError({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p
-      role="alert"
-      className="mt-5 rounded-lg border border-danger-line bg-danger-soft px-3 py-2.5 text-sm text-danger"
-    >
-      {message}
-    </p>
-  );
-}
-
-/**
- * A label bound to its own control, with the label-to-input gap deliberately
- * smaller than the gap between fields. With one uniform gap — which is what the
- * forms used — "Password" sat exactly as close to the email input above it as
- * to its own, so the eye grouped it with the wrong control.
- */
-export function Field({
-  label,
-  htmlFor,
-  hint,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  hint?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <label className="text-sm font-medium" htmlFor={htmlFor}>
-          {label}
-        </label>
-        {hint}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-export const inputClass =
-  "w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm placeholder:text-muted/70 focus:border-accent";
-
-function Mark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 32 32" role="img" aria-label="Lumo Grow">
-      <rect width="32" height="32" rx="8" fill="#2b5cd9" />
-      <path
-        d="M11 8v13h10"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+export { Field, FormError, inputClass } from "@/app/ui";

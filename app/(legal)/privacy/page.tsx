@@ -13,6 +13,7 @@ import {
 } from "@/lib/legal/entity";
 
 import { Bullets, DraftBanner, Out, Section, Sub } from "../prose";
+import { panelClass } from "@/app/ui";
 
 export const metadata: Metadata = {
   title: `Privacy policy — ${PRODUCT_NAME}`,
@@ -59,7 +60,7 @@ export default function PrivacyPage() {
 
       <DraftBanner />
 
-      <div className="mt-6 rounded-md border border-line bg-surface px-4 py-4">
+      <div className={`${panelClass} mt-6`}>
         <h2 className="text-sm font-medium">The short version</h2>
         <div className="mt-3">
           <Bullets

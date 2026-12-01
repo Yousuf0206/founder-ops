@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import { PLATFORM_LABELS, SOCIAL_PLATFORMS } from "@/lib/content/platforms";
 import { runContentAction, type ContentState } from "./actions";
+import { FormError, btnPrimary, inputClass, panelTight } from "@/app/ui";
 
 export function ContentForm({
   disabled,
@@ -26,7 +27,7 @@ export function ContentForm({
   return (
     <form action={formAction} className="mt-6 flex flex-col gap-4">
       {idea && (
-        <p className="rounded-lg border border-line bg-surface p-3 text-sm">
+        <p className={`${panelTight} text-sm`}>
           <span className="text-muted">From campaign idea: </span>
           <span className="font-medium">{idea.title}</span>
           <input type="hidden" name="strategy_idea_id" value={idea.id} />
@@ -59,7 +60,7 @@ export function ContentForm({
       <Field label="Audience" name="audience" placeholder="Parents of matric students" />
       <Field label="Tone" name="tone" placeholder="Warm, plain, no hype" />
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <p className="text-xs text-muted">
         Drafts land in the approvals queue. Nothing is published until a draft is approved and
@@ -98,7 +99,7 @@ function Field({
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue}
-        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+        className={inputClass}
       />
     </div>
   );
@@ -110,7 +111,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Drafting… (up to 60s)" : "Draft assets"}
     </button>

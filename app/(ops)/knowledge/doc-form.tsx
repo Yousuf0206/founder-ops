@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import type { ActionState } from "./actions";
+import { FormError, btnPrimary, inputClass, textareaClass } from "@/app/ui";
 
 type Doc = {
   id: string;
@@ -39,7 +40,7 @@ export function DocForm({
           required
           maxLength={200}
           defaultValue={doc?.title ?? ""}
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </Field>
 
@@ -49,7 +50,7 @@ export function DocForm({
           name="category"
           maxLength={60}
           defaultValue={doc?.category ?? "general"}
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </Field>
 
@@ -59,7 +60,7 @@ export function DocForm({
           name="body"
           rows={16}
           defaultValue={doc?.body ?? ""}
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm"
+          className={`${textareaClass} font-mono`}
         />
       </Field>
 
@@ -75,7 +76,7 @@ export function DocForm({
         </label>
       )}
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <div className="flex items-center gap-3">
         <Submit label={submitLabel} />
@@ -109,7 +110,7 @@ function Submit({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Saving…" : label}
     </button>

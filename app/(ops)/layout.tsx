@@ -2,6 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getOpsSession } from "@/lib/auth/session";
+import { Badge, Wordmark, btnSecondary, btnSmall, controlClass } from "@/app/ui";
+
+import { OpsNav } from "./ops-nav";
 import { switchWorkspaceAction } from "./workspace-actions";
 
 /**
@@ -16,29 +19,6 @@ import { switchWorkspaceAction } from "./workspace-actions";
  * protects the rows; this exists so the UI routes clearly rather than showing
  * an empty shell. (Constitution VII)
  */
-
-/**
- * P1/SC-06: these are the ADVANCED destinations, not the product's main nav.
- * The five primary ones — Start, Hurdles, Pack, Publish, Next — live in
- * app/(growth)/layout.tsx and nowhere else. Nothing here may be promoted to
- * that list.
- */
-const NAV = [
-  { href: "/advanced", label: "Overview" },
-  { href: "/knowledge", label: "Knowledge" },
-  { href: "/analyze", label: "Analyze" },
-  { href: "/research", label: "Research" },
-  { href: "/strategy", label: "Strategy" },
-  { href: "/content", label: "Content" },
-  { href: "/approvals", label: "Approvals" },
-  { href: "/advanced/publish", label: "Publish" },
-  { href: "/insights", label: "Insights" },
-  { href: "/campaigns", label: "Campaigns" },
-  { href: "/leads", label: "Leads" },
-  { href: "/audit", label: "Audit" },
-  { href: "/settings", label: "Settings" },
-  { href: "/help", label: "Help" },
-] as const;
 
 export default async function OpsLayout({
   children,
@@ -65,13 +45,16 @@ export default async function OpsLayout({
 
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-6">
-      <header className="flex items-center justify-between border-b border-line py-4">
-        <div className="flex items-baseline gap-3">
+      <header className="sticky top-0 z-10 -mx-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-ground/85 px-6 py-3 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-3">
           {/* The way back to the product. Advanced is a detour from Start, not a rival home. */}
-          <Link href="/start" className="text-sm font-semibold tracking-tight hover:text-ink">
-            Lumo Grow
+          <Link href="/start" className="rounded-lg hover:opacity-80">
+            <Wordmark />
           </Link>
-          <span className="text-sm text-muted">{activeWorkspace.workspaceName}</span>
+          <span aria-hidden="true" className="text-line">
+            /
+          </span>
+          <span className="truncate text-sm text-muted">{activeWorkspace.workspaceName}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-muted">
           {memberships.length > 1 && (
@@ -83,7 +66,7 @@ export default async function OpsLayout({
                 id="workspace_id"
                 name="workspace_id"
                 defaultValue={activeWorkspace.workspaceId}
-                className="rounded-md border border-line bg-surface px-2 py-1 text-sm"
+                className={`${controlClass} max-w-[14rem] py-1.5 text-sm`}
               >
                 {memberships.map((m) => (
                   <option key={m.workspaceId} value={m.workspaceId}>
@@ -91,47 +74,43 @@ export default async function OpsLayout({
                   </option>
                 ))}
               </select>
-              <button type="submit" className="text-xs underline">
+              <button type="submit" className={`${btnSecondary} ${btnSmall}`}>
                 Switch
               </button>
             </form>
           )}
-          <Link href="/onboarding" className="hover:text-ink">
+          <Link href="/onboarding" className="hover:text-fg">
             + New workspace
           </Link>
-          <span className="rounded-full border border-line px-2 py-0.5 text-xs uppercase tracking-wide">
-            {activeWorkspace.role}
-          </span>
-          <Link href="/account" className="hover:text-ink">
+          <Badge>
+            <span className="uppercase tracking-wide">{activeWorkspace.role}</span>
+          </Badge>
+          <Link
+            href="/account"
+            className="hidden max-w-[16rem] truncate hover:text-fg sm:inline"
+            title={email}
+          >
             {email}
           </Link>
           <form action="/auth/sign-out" method="post">
-            <button type="submit" className="hover:text-ink">
+            <button
+              type="submit"
+              className="rounded-lg px-2 py-1 font-medium transition-colors hover:bg-surface hover:text-fg"
+            >
               Sign out
             </button>
           </form>
         </div>
       </header>
 
-      <div className="flex flex-1 gap-8 py-6">
-        <nav className="w-44 shrink-0">
-          <ul className="flex flex-col gap-1 text-sm">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="block rounded-md px-3 py-2 text-muted hover:bg-surface hover:text-ink"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main className="flex-1">{children}</main>
+      <div className="flex flex-1 gap-8 py-8">
+        <OpsNav />
+        {/* min-w-0 so a wide child — a log line, a pasted URL — scrolls inside
+            the column instead of pushing the sidebar off the page. */}
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <footer className="border-t border-line py-4 text-xs text-muted">
+      <footer className="border-t border-line py-5 text-xs text-muted">
         <p>
           Publishes only to accounts this workspace connected, under its publish mode, after the
           claim check and daily cap. Leads are never contacted automatically.

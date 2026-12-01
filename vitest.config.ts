@@ -13,7 +13,17 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    /*
+     * `include` deliberately lives in vitest.workspace.ts, per project, and not
+     * here. A project that `extends` this file inherits the root `include`, and
+     * with `tests/**` set here BOTH projects matched every file — the suite
+     * reported 968 tests and 68 files, each one run twice, with unit files
+     * labelled `|integration|`. A green double-run is worse than a red one: it
+     * hides which project a test actually ran under.
+     *
+     * Running vitest with no workspace (a single file path, say) still works:
+     * with no `include`, Vitest falls back to its own default glob.
+     */
     // RLS tests round-trip to a real Postgres.
     testTimeout: 30_000,
     hookTimeout: 60_000,

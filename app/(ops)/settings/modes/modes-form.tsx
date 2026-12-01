@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { saveModesAction, type ModesState } from "./actions";
+import { FormError, FormSuccess, btnPrimary, controlClass } from "@/app/ui";
 
 const DAYS = [
   [1, "Mon"],
@@ -100,7 +101,7 @@ export function ModesForm({
           min={1}
           max={capCeiling}
           defaultValue={values.dailyPublishCap}
-          className="w-32 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={`${controlClass} w-32`}
         />
       </div>
 
@@ -113,7 +114,7 @@ export function ModesForm({
           name="timezone"
           defaultValue={values.timezone}
           placeholder="Asia/Karachi"
-          className="w-64 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={`${controlClass} w-64`}
         />
       </div>
 
@@ -132,7 +133,7 @@ export function ModesForm({
             name="auto_window_start"
             aria-label="Window start"
             defaultValue={values.windowStart.slice(0, 5)}
-            className="rounded-md border border-line bg-surface px-2 py-1"
+            className={controlClass}
           />
           <span>and</span>
           <input
@@ -140,7 +141,7 @@ export function ModesForm({
             name="auto_window_end"
             aria-label="Window end"
             defaultValue={values.windowEnd.slice(0, 5)}
-            className="rounded-md border border-line bg-surface px-2 py-1"
+            className={controlClass}
           />
           <span className="text-muted">workspace time</span>
         </div>
@@ -166,7 +167,7 @@ export function ModesForm({
             max={100}
             defaultValue={values.minConfidence ?? ""}
             placeholder="60"
-            className="w-24 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+            className={`${controlClass} w-24`}
           />
         </div>
 
@@ -177,11 +178,11 @@ export function ModesForm({
         </p>
       </fieldset>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.done && <p className="text-sm text-success">{state.done}</p>}
+      <FormError message={state.error} />
+      <FormSuccess message={state.done} />
 
       <div>
-        <button type="submit" className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent">
+        <button type="submit" className={btnPrimary}>
           Save publishing controls
         </button>
       </div>

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { runAnalyzeAction, type AnalyzeState } from "./actions";
+import { FormError, btnPrimary, inputClass } from "@/app/ui";
 
 export function AnalyzeForm({ disabled, defaultUrl }: { disabled?: string; defaultUrl?: string }) {
   const [state, formAction] = useActionState<AnalyzeState, FormData>(runAnalyzeAction, {});
@@ -34,11 +35,11 @@ export function AnalyzeForm({ disabled, defaultUrl }: { disabled?: string; defau
           maxLength={2000}
           defaultValue={defaultUrl}
           placeholder="https://example.com"
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className={inputClass}
         />
       </div>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      <FormError message={state.error} />
 
       <div>
         <Submit />
@@ -53,7 +54,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
+      className={btnPrimary}
     >
       {pending ? "Analysing… (up to 60s)" : "Analyse page"}
     </button>

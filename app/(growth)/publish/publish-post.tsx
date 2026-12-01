@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { Badge, FormError, FormSuccess, btnPrimary, rowClass } from "@/app/ui";
+
 import {
   approvePostAction,
   publishPostAction,
@@ -45,11 +47,7 @@ export type PublishPostView = {
 function Submit({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
-    >
+    <button type="submit" disabled={pending} className={btnPrimary}>
       {pending ? pendingLabel : label}
     </button>
   );
@@ -82,46 +80,47 @@ export function PublishPost({
   const ready = post.publishable && !post.mediaReason;
 
   return (
-    <li className="rounded-lg border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-full border border-line px-2 py-0.5 text-xs uppercase tracking-wide">
-          {post.platform}
-        </span>
+    <li className={rowClass}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge>
+          <span className="uppercase tracking-wide">{post.platform}</span>
+        </Badge>
         {!post.publishable && (
-          <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
+          <Badge tone="warn">
             {post.withheldReason
               ? `Awaiting ${post.platform} approval — copy it out for now`
               : `Draft only until ${post.platform} publishing is live`}
-          </span>
+          </Badge>
         )}
         {post.publishable && post.mediaReason && (
-          <span className="rounded-full border border-warn-line bg-warn-soft px-2 py-0.5 text-xs text-warn">
-            Needs media before it can be sent
-          </span>
+          <Badge tone="warn">Needs media before it can be sent</Badge>
         )}
       </div>
 
       <p className="mt-3 text-sm font-medium">{post.topic}</p>
-      <p className="mt-2 whitespace-pre-line text-sm text-muted">{post.body}</p>
+      {/* The body someone is about to publish, on its own surface — the same
+          treatment the post gets on Results, so the two screens show the same
+          thing the same way. */}
+      <p className="mt-2 whitespace-pre-line rounded-lg border border-line bg-ground p-3.5 text-sm leading-relaxed">
+        {post.body}
+      </p>
 
-      {state.error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {state.error}
-        </p>
-      )}
-      {state.done && <p className="mt-3 text-sm text-success">{state.done}</p>}
+      <div className="mt-3 flex flex-col gap-2">
+        <FormError message={state.error} />
+        <FormSuccess message={state.done} />
+      </div>
 
       {post.withheldReason && (
         /* The full sentence, here on the post someone is trying to send — the
            same treatment `mediaReason` gets below, because the two are the same
            kind of news: this post is yours to copy, and here is why. */
-        <p className="mt-3 rounded-md border border-line bg-ground p-3 text-sm text-muted">
+        <p className="mt-3 rounded-lg border border-line bg-ground p-3 text-sm text-muted">
           {post.withheldReason}
         </p>
       )}
 
       {post.publishable && post.mediaReason && (
-        <p className="mt-3 rounded-md border border-line bg-ground p-3 text-sm text-muted">
+        <p className="mt-3 rounded-lg border border-line bg-ground p-3 text-sm text-muted">
           {post.mediaReason}
         </p>
       )}
@@ -158,7 +157,7 @@ export function PublishPost({
         )}
 
         {awaitingApproval && post.publishable && post.mediaReason && (
-          <a href="/results" className="text-sm underline">
+          <a href="/results" className="text-sm font-medium text-accent underline underline-offset-2">
             Add it on Results
           </a>
         )}

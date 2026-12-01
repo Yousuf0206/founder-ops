@@ -36,7 +36,12 @@ export function ResultsTabs({
           Problems
         </Tab>
         <Tab id="posts" current={tab} onSelect={setTab}>
-          Posts{postCount > 0 && <span className="ml-1.5 text-muted">{postCount}</span>}
+          Posts
+          {postCount > 0 && (
+            <span className="ml-1.5 rounded-full bg-ground px-1.5 py-0.5 text-xs text-muted">
+              {postCount}
+            </span>
+          )}
         </Tab>
       </div>
 
@@ -76,8 +81,10 @@ function Tab({
       aria-selected={active}
       aria-controls={`panel-${id}`}
       onClick={() => onSelect(id)}
-      className={`-mb-px rounded-t-md px-4 py-2.5 text-sm font-medium ${
-        active ? "border-b-2 border-accent text-ink" : "text-muted hover:text-fg"
+      className={`-mb-px inline-flex items-center rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+        active
+          ? "border-accent text-accent"
+          : "border-transparent text-muted hover:border-line hover:text-fg"
       }`}
     >
       {children}

@@ -1,4 +1,5 @@
 import { legalGaps } from "@/lib/legal/entity";
+import { Note } from "@/app/ui";
 
 /**
  * The handful of text shapes the two legal pages need.
@@ -85,12 +86,8 @@ export function DraftBanner() {
   if (gaps.length === 0) return null;
 
   return (
-    <div
-      role="status"
-      className="mt-6 rounded-md border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn"
-    >
-      <p className="font-medium">This document is not finished.</p>
-      <p className="mt-1">
+    <Note tone="warn" title="This document is not finished." className="mt-6">
+      <p>
         It is published so it can be read and corrected, but it is still missing{" "}
         {gaps.length === 1 ? "one detail" : `${gaps.length} details`}, so do not rely on it
         yet:
@@ -100,6 +97,6 @@ export function DraftBanner() {
           <li key={gap.field}>· {gap.needed}.</li>
         ))}
       </ul>
-    </div>
+    </Note>
   );
 }

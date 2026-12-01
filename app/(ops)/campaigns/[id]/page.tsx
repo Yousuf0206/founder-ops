@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/db/server";
 import type { CampaignPayload } from "@/lib/ai/campaign";
 import { CampaignDecision } from "../campaign-forms";
 import { StatusPill } from "../../status-pill";
+import { panelClass, panelTight } from "@/app/ui";
 
 export default async function CampaignPage({
   params,
@@ -57,7 +58,7 @@ export default async function CampaignPage({
             {payload.positioning_options.map((option, index) => (
               <li
                 key={index}
-                className="rounded-lg border border-line bg-surface p-3 text-sm"
+                className={`${panelTight} text-sm`}
               >
                 <p className="font-medium">{option.angle}</p>
                 {option.why_it_works && (
@@ -76,7 +77,7 @@ export default async function CampaignPage({
             {payload.posts.map((post, index) => (
               <li
                 key={index}
-                className="rounded-lg border border-line bg-surface p-3 text-sm"
+                className={`${panelTight} text-sm`}
               >
                 <p className="text-xs text-muted">{post.platform}</p>
                 <p className="mt-1 font-medium">{post.hook}</p>
@@ -91,7 +92,7 @@ export default async function CampaignPage({
       {(payload.email_draft.subject || payload.email_draft.body) && (
         <section className="mt-6">
           <h2 className="text-sm font-medium">Email draft</h2>
-          <div className="mt-2 rounded-lg border border-line bg-surface p-3 text-sm">
+          <div className={`${panelTight} mt-2 text-sm`}>
             <p className="font-medium">{payload.email_draft.subject}</p>
             <p className="mt-2 whitespace-pre-wrap">{payload.email_draft.body}</p>
           </div>
@@ -105,7 +106,7 @@ export default async function CampaignPage({
       {payload.experiment.hypothesis && (
         <section className="mt-6">
           <h2 className="text-sm font-medium">Experiment</h2>
-          <dl className="mt-2 rounded-lg border border-line bg-surface p-3 text-sm">
+          <dl className={`${panelTight} mt-2 text-sm`}>
             <dt className="text-xs text-muted">Hypothesis</dt>
             <dd>{payload.experiment.hypothesis}</dd>
             {payload.experiment.measure && (
@@ -127,7 +128,7 @@ export default async function CampaignPage({
       {mayApprove ? (
         <CampaignDecision campaignId={campaign.id} status={campaign.status} />
       ) : (
-        <p className="mt-8 rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+        <p className={`${panelClass} mt-8 text-sm text-muted`}>
           You do not have approval rights in this workspace.
         </p>
       )}
@@ -139,7 +140,7 @@ export default async function CampaignPage({
             {approvals.map((approval) => (
               <li
                 key={approval.id}
-                className="rounded-lg border border-line bg-surface p-3 text-sm"
+                className={`${panelTight} text-sm`}
               >
                 <span className="font-medium">{approval.status.replace(/_/g, " ")}</span>
                 <span className="text-muted">

@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/knowledge/repo";
 import { createSupabaseServerClient } from "@/lib/db/server";
+import { emptyClass, listClass } from "@/app/ui";
 
 /**
  * Audit viewer (T5.5). Constitution VII made legible: every AI run and every
@@ -36,11 +37,11 @@ export default async function AuditPage() {
       <section className="mt-8">
         <h2 className="text-sm font-medium">Actions</h2>
         {(audits ?? []).length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+          <p className={`${emptyClass} mt-3`}>
             Nothing recorded yet.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+          <ul className={`${listClass} mt-3 text-sm`}>
             {(audits ?? []).map((entry) => {
               const actor = entry.profiles as unknown as { email: string } | null;
               return (
@@ -66,11 +67,11 @@ export default async function AuditPage() {
       <section className="mt-10">
         <h2 className="text-sm font-medium">AI runs</h2>
         {(runs ?? []).length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-line p-6 text-sm text-muted">
+          <p className={`${emptyClass} mt-3`}>
             No runs yet.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+          <ul className={`${listClass} mt-3 text-sm`}>
             {(runs ?? []).map((run) => (
               <li key={run.id} className="px-4 py-2.5">
                 <div className="flex items-baseline justify-between gap-4">
