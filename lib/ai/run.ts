@@ -182,6 +182,79 @@ export async function runGeneration(options: {
   }
 }
 
+/** The cap on a stored sample, matched by a CHECK constraint on the column. */
+const SNIPPET_LIMIT = 2000;
+
+/**
+ * Strips the things a diagnostic sample has no business carrying.
+ *
+ * Most generation actions answer questions about the workspace's own product,
+ * and that content is already stored in the workspace's own rows. But `learn`
+ * and `campaign` summarise LEAD records, so their output can contain a real
+ * person's email or phone number — someone who never agreed to appear in a
+ * diagnostic table, and whose details the product promises never to contact
+ * automatically. Wanting to know why a parse failed is not a reason to copy
+ * them into a second place.
+ *
+ * Shapes, not meaning: an email, a long run of digits, and anything following
+ * `Bearer`/`token`/`key` — the last because a model echoing part of a prompt
+ * is exactly how a credential ends up somewhere it was never meant to be.
+ *
+ * It replaces rather than drops, so the JSON stays the shape it had. The point
+ * of the sample is to see WHERE the document went wrong, and deleting
+ * characters moves everything after them.
+ */
+export function redactForDiagnosis(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
+    .replace(/(?:(?:\+|00)\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,5}\d{2,4}/g, (match) =>
+      // Only runs long enough to be a phone number. A year, a count or a
+      // character limit inside a post must survive, or the sample is useless.
+      match.replace(/\D/g, "").length >= 9 ? "[phone]" : match,
+    )
+    .replace(/\b(bearer|token|api[_-]?key|secret)\b\s*[:=]?\s*\S+/gi, "$1 [redacted]")
+    .slice(0, SNIPPET_LIMIT);
+}
+
+/**
+ * Marks a run failed and keeps a short, redacted sample of what came back.
+ *
+ * For the case `runGeneration` cannot see: the provider answered, so the run
+ * was closed as `succeeded`, and only the caller parsing that answer discovers
+ * it is unusable. The product got nothing from the run, so `succeeded` is
+ * wrong, and the correction and the sample are written together — see the
+ * migration for why that coupling is the privacy control rather than a comment.
+ *
+ * Never throws. This runs on a path that is already failing and whose real
+ * error belongs to the caller; losing a diagnostic must not replace the
+ * sentence the founder needs to see.
+ */
+export async function recordRunFailure(
+  runId: string,
+  error: string,
+  rawOutput?: string,
+): Promise<void> {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { error: rpcError } = await supabase.rpc("record_run_failure", {
+      run_id: runId,
+      p_error: error.slice(0, 500),
+      p_snippet: rawOutput ? redactForDiagnosis(rawOutput) : null,
+    });
+    if (rpcError) {
+      // The reason, not the sample: this line goes to stdout, where generated
+      // copy is not allowed (lib/obs/log.ts rule 2).
+      console.error(`record_run_failure failed for run ${runId}: ${rpcError.message}`);
+    }
+  } catch (thrown) {
+    console.error(
+      `record_run_failure threw for run ${runId}: ${
+        thrown instanceof Error ? thrown.name : "unknown"
+      }`,
+    );
+  }
+}
+
 /** Writes an audit row. Never silently skipped — callers must await it. */
 export async function writeAudit(
   workspaceId: string,

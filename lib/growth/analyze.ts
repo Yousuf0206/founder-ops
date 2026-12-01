@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { OpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { runGeneration, writeAudit } from "@/lib/ai/run";
+import { recordRunFailure, runGeneration, writeAudit } from "@/lib/ai/run";
 import { UnparseableOutputError } from "@/lib/ai/research";
 import { fetchPublicPage, RobotsDisallowedError, type FetchedPage } from "@/lib/analyze/fetch";
 import { upsertExtractedFacts } from "@/lib/facts/repo";
@@ -297,6 +297,7 @@ export async function runGrowthAnalysis(
     // paid for. It is now caught before the call (MIN_ANALYZABLE_CHARS above), so
     // reaching this point means the page had plenty to read and the model still
     // returned something unusable — which is exactly what this error says.
+    await recordRunFailure(runId, "growth analysis unreadable", result.text);
     throw new UnparseableOutputError(result.text);
   }
 

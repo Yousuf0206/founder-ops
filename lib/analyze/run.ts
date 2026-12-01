@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { OpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { runGeneration, writeAudit } from "@/lib/ai/run";
+import { recordRunFailure, runGeneration, writeAudit } from "@/lib/ai/run";
 import { UnparseableOutputError } from "@/lib/ai/research";
 import { fetchPublicPage, RobotsDisallowedError, type FetchedPage } from "@/lib/analyze/fetch";
 
@@ -111,6 +111,7 @@ export async function runAnalyze(
       run_id: runId,
       created_by: session.userId,
     });
+    await recordRunFailure(runId, "analysis unreadable", result.text);
     throw new UnparseableOutputError(result.text);
   }
 

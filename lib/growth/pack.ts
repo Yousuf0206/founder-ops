@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { OpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { runGeneration, writeAudit } from "@/lib/ai/run";
+import { recordRunFailure, runGeneration, writeAudit } from "@/lib/ai/run";
 import { AuthError } from "@/lib/knowledge/repo";
 import { findForbiddenViolations } from "@/lib/prompts/assemble";
 import { hasLiveConnector, isPublishWithheld } from "@/lib/connectors/registry";
@@ -572,10 +572,21 @@ export async function runGrowthPack(
     }
   } catch (error) {
     if (error instanceof UnparseablePackError) {
+      /*
+       * The reason and the counts go to stdout; the model's own words go to the
+       * database, redacted and capped (lib/obs/log.ts rule 2 — a log line never
+       * carries generated copy, the run id is the join key).
+       *
+       * The run was closed as `succeeded` a moment ago, because the provider
+       * answered. It was not a success: the founder got nothing. Marking it
+       * failed is what makes `output_snippet` writable at all, and it makes the
+       * run log tell the truth about what the workspace got for its cap slot.
+       */
       console.error(
         `growth.pack unreadable (${error.reason})`,
         JSON.stringify({ ...error.counts, truncated: result.truncated, model: result.model }),
       );
+      await recordRunFailure(runId, `pack unreadable: ${error.reason}`, result.text);
     }
     throw error;
   }

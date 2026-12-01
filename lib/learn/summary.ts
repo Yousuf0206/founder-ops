@@ -2,7 +2,7 @@ import "server-only";
 
 import type { OpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { runGeneration, writeAudit } from "@/lib/ai/run";
+import { recordRunFailure, runGeneration, writeAudit } from "@/lib/ai/run";
 import { UnparseableOutputError } from "@/lib/ai/research";
 import { flattenText } from "@/lib/strategy/score";
 import { learnOutputSchema, validateLearnOutput, type LearnOutput } from "@/lib/learn/evidence";
@@ -103,6 +103,7 @@ export async function runLearnSummary(session: OpsSession): Promise<{ summaryId:
     const fenced = result.text.match(/```(?:json)?\s*([\s\S]*?)```/);
     output = learnOutputSchema.parse(JSON.parse((fenced?.[1] ?? result.text).trim()));
   } catch {
+    await recordRunFailure(runId, "learn summary unreadable", result.text);
     throw new UnparseableOutputError(result.text);
   }
 

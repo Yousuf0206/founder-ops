@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { OpsSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { runGeneration, writeAudit } from "@/lib/ai/run";
+import { recordRunFailure, runGeneration, writeAudit } from "@/lib/ai/run";
 
 /**
  * The research bot (FR-R). Reads pasted notes, returns ranked opportunities in
@@ -103,6 +103,7 @@ export async function runResearch(
       run_id: runId,
       created_by: session.userId,
     });
+    await recordRunFailure(runId, "research unreadable", result.text);
     throw new UnparseableOutputError(result.text);
   }
 
