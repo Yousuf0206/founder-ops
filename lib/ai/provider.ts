@@ -97,6 +97,23 @@ export function configuredModel(): string {
  *
  * An unparseable or non-positive value is ignored rather than throwing: a typo
  * in an optional tuning variable must not take generation down.
+ *
+ * Set it HIGH, and only to raise a ceiling that is demonstrably being hit. Two
+ * things measured against Groq/`openai/gpt-oss-120b` on 2026-12-01, both of
+ * which make a too-low value worse than no value at all:
+ *
+ *   - In JSON mode this provider VALIDATES before returning, so a generation
+ *     stopped by `max_tokens` comes back as HTTP 400 `json_validate_failed`
+ *     with an empty `failed_generation`. There is no partial document, the
+ *     salvage pass in `parsePackOutput` never gets a chance, and the founder is
+ *     told the provider did not respond. Generation stops working rather than
+ *     degrading. (OpenAI and OpenRouter return the partial content with
+ *     `finish_reason: "length"` instead, which is the case salvage covers.)
+ *   - At 700 the model returned no content at all: it spends tokens reasoning
+ *     before it writes, so a low ceiling is consumed before the first brace.
+ *
+ * A full 12-post pack measured 1266–3024 output tokens, so a useful floor is
+ * several thousand, not several hundred.
  */
 function configuredMaxTokens(): number | null {
   const raw = process.env.AI_MAX_OUTPUT_TOKENS;

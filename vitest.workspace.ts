@@ -35,4 +35,28 @@ export default defineWorkspace([
       poolOptions: { threads: { singleThread: true } },
     },
   },
+  /*
+   * Live tests call the real configured model provider and spend real tokens,
+   * so they are never part of a normal run: `npm test` names the unit project
+   * and `npm run test:integration` names the integration one.
+   *
+   * The project has to exist for the files to be runnable at all — a path
+   * passed to vitest is filtered against the projects' globs, so a file in no
+   * project is simply "no test files found". It is belt and braces with the
+   * LIVE_AI=1 guard inside the files themselves: a bare `vitest run`, which
+   * does run every project, must not be able to spend money by accident.
+   *
+   *   LIVE_AI=1 npx vitest run --project live
+   */
+  {
+    extends: "./vitest.config.ts",
+    test: {
+      name: "live",
+      include: ["tests/live/**/*.live.test.ts"],
+      pool: "threads",
+      poolOptions: { threads: { singleThread: true } },
+      testTimeout: 180_000,
+      hookTimeout: 180_000,
+    },
+  },
 ]);
