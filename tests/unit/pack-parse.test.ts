@@ -112,6 +112,102 @@ describe("parsePackOutput — what survives", () => {
   });
 });
 
+describe("parsePackOutput — a response the provider cut off", () => {
+  /**
+   * The failure a founder actually hits: the provider stops at its output
+   * ceiling partway through the posts array, so the document does not parse as
+   * a whole even though the posts before the cut are complete and publishable.
+   *
+   * Before the salvage pass this threw UnparseablePackError every time, and a
+   * retry hit the same ceiling in the same place — "try again" was advice that
+   * could not work.
+   */
+  function cutOff(completePosts: number): string {
+    const whole = output(
+      Array.from({ length: completePosts }, (_, index) =>
+        post({ topic: `Post number ${index + 1}` }),
+      ),
+    );
+    // Cut inside the last object, the way an output ceiling does: drop the
+    // closing `]}` and leave a half-written post behind it.
+    return `${whole.slice(0, whole.length - 2)},{"platform":"linkedin","topic":"Cut off ha`;
+  }
+
+  it("keeps the posts that arrived whole", () => {
+    const { pack, salvaged } = parsePackOutput(cutOff(MIN_PACK_POSTS), { truncated: true });
+
+    expect(salvaged).toBe(true);
+    expect(pack.posts).toHaveLength(MIN_PACK_POSTS);
+    expect(pack.angles).toHaveLength(1);
+    expect(pack.posts[0]?.topic).toBe("Post number 1");
+  });
+
+  it("does not report a salvage when the document parsed on its own", () => {
+    const { salvaged } = parsePackOutput(output([post(), post(), post(), post(), post()]));
+    expect(salvaged).toBe(false);
+  });
+
+  it("still fails when too few posts survive the cut, with the count", () => {
+    try {
+      parsePackOutput(cutOff(2), { truncated: true });
+      throw new Error("should have thrown");
+    } catch (error) {
+      expect(error).toBeInstanceOf(UnparseablePackError);
+      expect((error as UnparseablePackError).reason).toBe("truncated");
+      expect((error as UnparseablePackError).counts.posts).toBe(2);
+    }
+  });
+
+  it("is not fooled by a brace or a quote inside a post body", () => {
+    const tricky = post({
+      script: 'He said "use {curly} braces" — then closed with ] and }.',
+      topic: "Punctuation that breaks a regex",
+    });
+    const whole = output([tricky, post(), post(), post(), post()]);
+    const cut = `${whole.slice(0, whole.length - 2)},{"platform":"x","topic":"Half a po`;
+
+    const { pack, salvaged } = parsePackOutput(cut, { truncated: true });
+
+    expect(salvaged).toBe(true);
+    expect(pack.posts).toHaveLength(MIN_PACK_POSTS);
+    expect(pack.posts[0]?.script).toBe(tricky.script);
+  });
+
+  it("salvages nothing from prose, which is a different failure", () => {
+    try {
+      parsePackOutput("I'd be happy to help you write some posts!");
+      throw new Error("should have thrown");
+    } catch (error) {
+      expect((error as UnparseablePackError).reason).toBe("invalid_json");
+    }
+  });
+});
+
+describe("the brief the model is given", () => {
+  /**
+   * 007 added tiktok and youtube to PACK_PLATFORMS and to the per-platform
+   * briefs, but the line naming the allowed values for the `platform` field
+   * kept its original four. The model was told to write at least one post for
+   * every platform it was given — six of them — and then told the field could
+   * only hold one of four, two of which it had just been briefed on being
+   * absent. Derived from the constant now, so the two cannot drift apart.
+   */
+  it("names every platform the schema accepts, and no others", async () => {
+    const source = await import("node:fs").then((fs) =>
+      fs.readFileSync(new URL("../../lib/growth/pack.ts", import.meta.url), "utf8"),
+    );
+
+    const line = source
+      .split("\n")
+      .find((candidate) => candidate.includes("platform: exactly one of"));
+
+    expect(line).toBeDefined();
+    // Built from PACK_PLATFORMS rather than typed out.
+    expect(line).toContain("PACK_PLATFORMS");
+    expect(line).not.toMatch(/"linkedin"\s*,\s*"instagram"/);
+  });
+});
+
 describe("parsePackOutput — how it fails", () => {
   it("names prose as invalid JSON", () => {
     try {

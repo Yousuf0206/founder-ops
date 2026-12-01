@@ -79,6 +79,36 @@ export function configuredModel(): string {
   return process.env.AI_MODEL ?? "unset";
 }
 
+/**
+ * The output ceiling to ask for, when the deployment sets one.
+ *
+ * No `max_tokens` was sent at all, which means every generation ran at whatever
+ * the provider happens to default to. That default is generous on OpenRouter
+ * and Groq and small on a local llama.cpp server, and when it is small the
+ * longest output in the product — a growth pack of six to twelve written posts
+ * — is cut off mid-JSON. The founder sees "The pack came back unreadable", and
+ * retrying produces the same cut in the same place.
+ *
+ * Deliberately opt-in, and absent by default. Sending a ceiling a model does
+ * not have is a 400 from some providers, which would turn one broken feature
+ * into no working generation at all — and the model is chosen by environment
+ * here, so this code cannot know the ceiling. An operator who sees a truncated
+ * pack in the logs sets AI_MAX_OUTPUT_TOKENS and knows their own model's limit.
+ *
+ * An unparseable or non-positive value is ignored rather than throwing: a typo
+ * in an optional tuning variable must not take generation down.
+ */
+function configuredMaxTokens(): number | null {
+  const raw = process.env.AI_MAX_OUTPUT_TOKENS;
+  if (!raw) return null;
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isFinite(value) || value <= 0) {
+    console.warn(`Ignoring AI_MAX_OUTPUT_TOKENS="${raw}": expected a positive integer.`);
+    return null;
+  }
+  return value;
+}
+
 /** True when the server has enough configuration to attempt a generation. */
 export function isProviderConfigured(): boolean {
   return Boolean(process.env.AI_PROVIDER && process.env.AI_API_KEY && process.env.AI_MODEL);
@@ -86,12 +116,13 @@ export function isProviderConfigured(): boolean {
 
 export async function generate(
   messages: ChatMessage[],
-  options: { timeoutMs?: number; jsonMode?: boolean } = {},
+  options: { timeoutMs?: number; jsonMode?: boolean; maxTokens?: number } = {},
 ): Promise<GenerationResult> {
   const provider = requireEnv("AI_PROVIDER");
   const apiKey = requireEnv("AI_API_KEY");
   const model = requireEnv("AI_MODEL");
   const url = baseUrlFor(provider);
+  const maxTokens = options.maxTokens ?? configuredMaxTokens();
 
   // NFR-002 targets p95 under 60s, so give up at 60s rather than hanging a
   // request that the user has already stopped waiting for.
@@ -110,6 +141,7 @@ export async function generate(
         model,
         messages,
         temperature: 0.4,
+        ...(maxTokens ? { max_tokens: maxTokens } : {}),
         ...(options.jsonMode ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: controller.signal,

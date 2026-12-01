@@ -74,7 +74,7 @@ Produce a growth pack in two parts.
    - rationale: why this angle answers that hurdle.
 
 2. posts — between 6 and 12 posts, each written from one of your angles. Write at least one for EVERY platform you are given, and spread the rest across them rather than writing them all for one. Give each one:
-   - platform: exactly one of "linkedin", "instagram", "facebook", "x".
+   - platform: exactly one of ${PACK_PLATFORMS.map((platform) => `"${platform}"`).join(", ")}.
    - angle: the angle it comes from, quoted exactly from your angles list.
    - topic: a short label for the post, under 120 characters.
    - hook: the opening line.
@@ -173,6 +173,69 @@ function extractJson(text: string): string {
 }
 
 /**
+ * Pulls the complete objects out of one array of a document that was cut off.
+ *
+ * `parsePackOutput` reads the lists element by element precisely so that one
+ * bad post does not discard the pack — but that only applied AFTER
+ * `JSON.parse` succeeded. A response the provider truncated fails to parse as a
+ * whole, so the element-by-element reader never ran, and eight complete posts
+ * sitting in front of the cut were thrown away with the ninth. A pack asks for
+ * six to twelve posts and needs five, so the salvageable part is usually a
+ * whole pack.
+ *
+ * Written as a scanner rather than a regex because post bodies contain braces,
+ * brackets and escaped quotes, and a regex cannot tell a `}` inside a string
+ * from the one that closes the object. It tracks string state and escapes, and
+ * stops at the `]` that closes this array so it cannot wander into a sibling
+ * key. Each candidate is parsed on its own; one that does not parse is skipped,
+ * which is the same forgiveness the schema pass applies.
+ */
+function salvageArray(source: string, key: string): unknown[] {
+  const keyAt = source.indexOf(`"${key}"`);
+  if (keyAt === -1) return [];
+  const open = source.indexOf("[", keyAt);
+  if (open === -1) return [];
+
+  const found: unknown[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = open + 1; i < source.length; i += 1) {
+    const char = source[i]!;
+
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      if (depth === 0) start = i;
+      depth += 1;
+    } else if (char === "}") {
+      depth -= 1;
+      if (depth === 0 && start !== -1) {
+        try {
+          found.push(JSON.parse(source.slice(start, i + 1)));
+        } catch {
+          // A cut-off final object. Everything before it still stands.
+        }
+        start = -1;
+      }
+    } else if (char === "]" && depth === 0) {
+      break;
+    }
+  }
+
+  return found;
+}
+
+/**
  * Reads a pack out of model output, keeping what is usable (005 D-1).
  *
  * The strict version of this was `growthPackSchema.parse(...)` in a try/catch:
@@ -196,12 +259,29 @@ function extractJson(text: string): string {
 export function parsePackOutput(
   text: string,
   options: { truncated?: boolean } = {},
-): { pack: GrowthPackOutput; dropped: number } {
+): { pack: GrowthPackOutput; dropped: number; salvaged: boolean } {
+  const source = extractJson(text);
+
   let raw: unknown;
+  let salvaged = false;
   try {
-    raw = JSON.parse(extractJson(text));
+    raw = JSON.parse(source);
   } catch {
-    throw new UnparseablePackError(options.truncated ? "truncated" : "invalid_json");
+    /*
+     * The document does not parse. Before giving up, take the objects that are
+     * whole — a truncated pack is the common case here, and the posts in front
+     * of the cut are complete and usable. Prose, which is the other way to get
+     * here, salvages nothing and still fails.
+     */
+    const angles = salvageArray(source, "angles");
+    const posts = salvageArray(source, "posts");
+
+    if (angles.length === 0 && posts.length === 0) {
+      throw new UnparseablePackError(options.truncated ? "truncated" : "invalid_json");
+    }
+
+    raw = { angles, posts };
+    salvaged = true;
   }
 
   const root = (raw ?? {}) as { angles?: unknown; posts?: unknown };
@@ -239,6 +319,7 @@ export function parsePackOutput(
     // to show a founder none.
     pack: { angles: angles.slice(0, 4), posts: posts.slice(0, MAX_PACK_POSTS) },
     dropped,
+    salvaged,
   };
 }
 
@@ -404,6 +485,15 @@ export async function runGrowthPack(
   try {
     const parsed = parsePackOutput(result.text, { truncated: result.truncated });
     pack = parsed.pack;
+    if (parsed.salvaged) {
+      // A pack the founder can use, out of a response the provider cut off.
+      // Worth knowing about: it means the output ceiling is being reached, and
+      // the fix is AI_MAX_OUTPUT_TOKENS or a shorter ask, not a retry.
+      console.warn(
+        `growth.pack: recovered ${pack.posts.length} post(s) from a truncated response`,
+        JSON.stringify({ truncated: result.truncated, model: result.model }),
+      );
+    }
     if (parsed.dropped > 0) {
       // Not a failure, but not nothing either: a model dropping posts every run
       // is a prompt problem that would otherwise be invisible.
