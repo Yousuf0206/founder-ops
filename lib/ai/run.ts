@@ -237,7 +237,7 @@ export async function recordRunFailure(
   try {
     const supabase = await createSupabaseServerClient();
     const { error: rpcError } = await supabase.rpc("record_run_failure", {
-      run_id: runId,
+      p_run_id: runId,
       p_error: error.slice(0, 500),
       p_snippet: rawOutput ? redactForDiagnosis(rawOutput) : null,
     });

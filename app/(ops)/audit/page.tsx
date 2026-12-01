@@ -1,17 +1,27 @@
 import { requireSession } from "@/lib/knowledge/repo";
+import { isOwner } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/db/server";
-import { emptyClass, listClass } from "@/app/ui";
+import { Badge, emptyClass, listClass } from "@/app/ui";
 
 /**
  * Audit viewer (T5.5). Constitution VII made legible: every AI run and every
  * approval, in one list, readable by any member and editable by nobody.
+ *
+ * One exception to "any member": the diagnostic sample of model output kept for
+ * a run whose output could not be parsed (0018). That is generated copy about
+ * the workspace's product, and for `learn` and `campaign` runs it can quote a
+ * lead, so it is owner-only — enforced by an RLS policy on
+ * `public.ai_run_outputs`, not by this query. The role check here only decides
+ * whether to ASK: a non-owner's request would return no rows anyway, and not
+ * asking saves a round trip and keeps the intent legible.
  */
 export default async function AuditPage() {
   const session = await requireSession();
   const workspaceId = session.activeWorkspace.workspaceId;
+  const owner = isOwner(session.activeWorkspace.role);
   const supabase = await createSupabaseServerClient();
 
-  const [{ data: audits }, { data: runs }] = await Promise.all([
+  const [{ data: audits }, { data: runs }, { data: outputs }] = await Promise.all([
     supabase
       .from("audit_logs")
       .select("id, action, target_type, target_id, meta, created_at, profiles:actor (email)")
@@ -24,7 +34,19 @@ export default async function AuditPage() {
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
       .limit(200),
+    owner
+      ? supabase
+          .from("ai_run_outputs")
+          .select("run_id, snippet")
+          .eq("workspace_id", workspaceId)
+          .order("created_at", { ascending: false })
+          .limit(200)
+      : Promise.resolve({ data: [] as { run_id: string; snippet: string }[] }),
   ]);
+
+  const snippetFor = new Map(
+    (outputs ?? []).map((row) => [row.run_id as string, row.snippet as string]),
+  );
 
   return (
     <div>
@@ -94,6 +116,30 @@ export default async function AuditPage() {
                   </span>
                 </div>
                 {run.error && <p className="mt-1 text-xs text-danger">{run.error}</p>}
+
+                {snippetFor.has(run.id) && (
+                  /*
+                   * Collapsed, because this is the only place in the product
+                   * that shows raw model output and most visits to /audit are
+                   * not about it. `whitespace-pre-wrap` and `break-all` so a
+                   * 2000-character unbroken JSON string wraps inside the row
+                   * instead of widening the page.
+                   */
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-xs text-muted marker:text-muted">
+                      What the model returned{" "}
+                      <Badge tone="warn">owner only</Badge>
+                    </summary>
+                    <p className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-ground p-3 font-mono text-xs">
+                      {snippetFor.get(run.id)}
+                    </p>
+                    <p className="mt-1.5 text-xs text-muted">
+                      The first 2000 characters of what the provider sent, with email
+                      addresses, phone numbers and anything token-shaped removed. Kept only
+                      because this run could not be read, and safe to delete.
+                    </p>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
