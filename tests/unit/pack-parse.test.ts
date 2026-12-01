@@ -112,6 +112,125 @@ describe("parsePackOutput — what survives", () => {
   });
 });
 
+describe("parsePackOutput — the shapes a model reaches for", () => {
+  /**
+   * `no_angles` is the failure these cover, and it is the expensive one: the
+   * angles list gates the whole pack, so one wrong shape there discards posts
+   * that were perfectly good and that each name the angle they came from.
+   */
+  it("reads an angle given as a bare sentence", () => {
+    const { pack } = parsePackOutput(
+      JSON.stringify({
+        angles: ["Show the work", "Name the cost of guessing"],
+        posts: [post(), post(), post(), post(), post()],
+      }),
+    );
+
+    expect(pack.angles).toHaveLength(2);
+    expect(pack.angles[0]?.angle).toBe("Show the work");
+    // The commentary the schema treats as optional stays empty rather than
+    // being invented.
+    expect(pack.angles[0]?.hurdle).toBe("");
+    expect(pack.angles[0]?.rationale).toBe("");
+    expect(pack.posts).toHaveLength(MIN_PACK_POSTS);
+  });
+
+  it("does not accept an empty or whitespace-only angle", () => {
+    try {
+      parsePackOutput(
+        JSON.stringify({
+          angles: ["", "   "],
+          posts: [post(), post(), post(), post(), post()],
+        }),
+      );
+      throw new Error("should have thrown");
+    } catch (error) {
+      expect(error).toBeInstanceOf(UnparseablePackError);
+      expect((error as UnparseablePackError).reason).toBe("no_angles");
+    }
+  });
+
+  it("keeps an angle whose optional fields came back null", () => {
+    // `.default("")` fills an ABSENT key, not a null one — so without the
+    // coercion this angle fails to parse and the pack dies on a field that was
+    // optional to begin with.
+    const { pack } = parsePackOutput(
+      JSON.stringify({
+        angles: [{ angle: "Show the work", hurdle: null, rationale: null }],
+        posts: [post(), post(), post(), post(), post()],
+      }),
+    );
+
+    expect(pack.angles).toHaveLength(1);
+    expect(pack.angles[0]?.hurdle).toBe("");
+  });
+
+  it("keeps a post whose optional fields came back null", () => {
+    const { pack, dropped } = parsePackOutput(
+      JSON.stringify({
+        angles,
+        posts: [
+          { platform: "linkedin", topic: "Nulls everywhere", hook: null, script: null, cta: null },
+          post(),
+          post(),
+          post(),
+          post(),
+        ],
+      }),
+    );
+
+    expect(dropped).toBe(0);
+    expect(pack.posts).toHaveLength(MIN_PACK_POSTS);
+    expect(pack.posts[0]?.hook).toBe("");
+    expect(pack.posts[0]?.script).toBe("");
+  });
+
+  it("still drops a post with no topic — a required field is not optional", () => {
+    const { pack, dropped } = parsePackOutput(
+      output([
+        { platform: "linkedin", hook: "No topic here" },
+        post(),
+        post(),
+        post(),
+        post(),
+        post(),
+      ]),
+    );
+
+    expect(dropped).toBe(1);
+    expect(pack.posts).toHaveLength(MIN_PACK_POSTS);
+  });
+
+  it("reads hashtags handed back as one line of text", () => {
+    const { pack } = parsePackOutput(
+      output([
+        post({ hashtags: "#edtech #studytips" as unknown as string[] }),
+        post(),
+        post(),
+        post(),
+        post(),
+      ]),
+    );
+
+    expect(pack.posts[0]?.hashtags).toEqual(["#edtech", "#studytips"]);
+  });
+
+  it("filters a stray null out of the hashtag list rather than losing the post", () => {
+    const { pack, dropped } = parsePackOutput(
+      output([
+        post({ hashtags: ["#edtech", null, "#studytips"] as unknown as string[] }),
+        post(),
+        post(),
+        post(),
+        post(),
+      ]),
+    );
+
+    expect(dropped).toBe(0);
+    expect(pack.posts[0]?.hashtags).toEqual(["#edtech", "#studytips"]);
+  });
+});
+
 describe("parsePackOutput — a response the provider cut off", () => {
   /**
    * The failure a founder actually hits: the provider stops at its output

@@ -287,7 +287,7 @@ export function parsePackOutput(
   const root = (raw ?? {}) as { angles?: unknown; posts?: unknown };
 
   const angles: PackAngle[] = (Array.isArray(root.angles) ? root.angles : []).flatMap((item) => {
-    const result = packAngleSchema.safeParse(item);
+    const result = packAngleSchema.safeParse(normalizeAngleInput(item));
     return result.success ? [result.data] : [];
   });
 
@@ -323,11 +323,80 @@ export function parsePackOutput(
   };
 }
 
+/**
+ * Drops a key whose value is the wrong type, so the schema's own default fills
+ * it in.
+ *
+ * `hurdle: z.string().default("")` only defaults when the key is ABSENT or
+ * undefined. A model that has nothing to say for an optional field routinely
+ * writes `null` instead of omitting it, and `null` is not a string — so the
+ * default never applies, `safeParse` fails, and the whole element is discarded
+ * over a field that was optional in the first place. Deleting the key is what
+ * turns that into the default.
+ *
+ * Only ever applied to fields that HAVE a default. A required field with a bad
+ * value still fails, which is what keeps a post with no topic out.
+ */
+function withoutBadOptionals(
+  record: Record<string, unknown>,
+  optionalStrings: readonly string[],
+): Record<string, unknown> {
+  const out = { ...record };
+  for (const key of optionalStrings) {
+    if (key in out && typeof out[key] !== "string") delete out[key];
+  }
+  return out;
+}
+
+/**
+ * Forgives the shapes a model reaches for when asked for an angle.
+ *
+ * The schema wants an object. Asked for "2 to 4 distinct strategic angles", a
+ * model that has decided an angle is a sentence returns
+ * `"angles": ["Show the work", "Name the cost"]` — and every element then fails
+ * `safeParse`, so `angles` is empty and the pack dies with `no_angles` even
+ * though the posts beneath it are fine and each names the angle it came from.
+ *
+ * A bare string IS the angle; `hurdle` and `rationale` are commentary the
+ * schema already treats as optional. So the string becomes `{ angle }` rather
+ * than being thrown away. This is the same forgiveness 005 D-1 applies to
+ * posts, applied to the list that gates the entire pack.
+ */
+function normalizeAngleInput(item: unknown): unknown {
+  if (typeof item === "string") {
+    const angle = item.trim();
+    return angle === "" ? item : { angle };
+  }
+  if (!item || typeof item !== "object") return item;
+  return withoutBadOptionals(item as Record<string, unknown>, ["hurdle", "rationale"]);
+}
+
 /** Forgives the spellings a model reaches for before the schema sees them. */
 function normalizePostInput(item: unknown): unknown {
   if (!item || typeof item !== "object") return item;
-  const post = item as Record<string, unknown>;
-  if (typeof post.platform !== "string") return item;
+
+  const post = withoutBadOptionals(item as Record<string, unknown>, [
+    "angle",
+    "hook",
+    "script",
+    "cta",
+  ]);
+
+  /*
+   * `hashtags` is an array of strings. A model hands back the line it would
+   * have written instead — "#edtech #studytips" — or a list with a stray null
+   * in it, and either costs the whole post. Splitting the line and filtering
+   * the list keeps the post; `normalizePost` de-duplicates afterwards.
+   */
+  if (typeof post.hashtags === "string") {
+    post.hashtags = post.hashtags.split(/\s+/).filter((tag) => tag !== "");
+  } else if (Array.isArray(post.hashtags)) {
+    post.hashtags = post.hashtags.filter((tag): tag is string => typeof tag === "string");
+  } else if ("hashtags" in post) {
+    delete post.hashtags;
+  }
+
+  if (typeof post.platform !== "string") return post;
   return { ...post, platform: post.platform.trim().toLowerCase() };
 }
 
