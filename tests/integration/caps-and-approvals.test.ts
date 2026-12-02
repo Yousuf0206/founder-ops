@@ -91,14 +91,41 @@ describeIfConfigured("AI run cap", () => {
     expect(counted).toHaveLength(CAP);
   });
 
+  /**
+   * The cap holds when claims arrive at once.
+   *
+   * The invariant belongs to the database: `claim_ai_run` takes
+   * `pg_advisory_xact_lock` on the workspace, so however the requests
+   * interleave, exactly `cap` of them get a slot. That is what is asserted —
+   * and it is asserted by COUNTING THE ROWS, not by counting HTTP responses.
+   *
+   * Why: the responses are not a reliable witness here. Measured on this
+   * machine immediately after `supabase db reset` restarts the containers,
+   * Node's fetch to the local gateway fails at a concurrency as low as TWO —
+   * five sequential requests took 76ms and succeeded, while two simultaneous
+   * ones left one hanging for the full timeout. Docker Desktop's port proxy,
+   * not Postgres. The old version asserted on the responses, so that
+   * environment quirk surfaced as "expected 1 to be 2", which reads as the cap
+   * leaking a slot: the one thing this test exists to catch, reported for a
+   * reason that had nothing to do with it.
+   *
+   * So a dropped request is retried, sequentially, which this path does
+   * reliably. A retry cannot corrupt the result: the cap is enforced in the
+   * database, so a late claim is refused like any other. A request that timed
+   * out after committing is already counted in the rows, and its retry simply
+   * becomes another refusal.
+   */
   it("holds under concurrent claims at the boundary", async () => {
+    const RACE_CAP = 2;
+    const CLAIMANTS = 10;
+
     // Fresh workspace so the count starts clean.
     const { data: workspace } = await admin
       .from("workspaces")
       .insert({
         name: `Race WS ${suffix}`,
         slug: `race-${suffix}`,
-        daily_run_cap: 2,
+        daily_run_cap: RACE_CAP,
       })
       .select("id")
       .single();
@@ -107,23 +134,60 @@ describeIfConfigured("AI run cap", () => {
       .from("memberships")
       .insert({ user_id: member.id, workspace_id: workspace!.id, role: "owner" });
 
-    // Ten simultaneous claims against a cap of two.
-    const results = await Promise.all(
-      Array.from({ length: 10 }, () =>
-        member.client.rpc("claim_ai_run", {
-          target_workspace: workspace!.id,
-          run_action: "race.run",
-          run_model: null,
-        }),
-      ),
-    );
+    const claim = () =>
+      member.client.rpc("claim_ai_run", {
+        target_workspace: workspace!.id,
+        run_action: "race.run",
+        run_model: null,
+      });
 
-    const granted = results.filter((r) => r.data !== null).length;
-    expect(granted).toBe(2);
-    expect(results.filter((r) => r.error !== null)).toHaveLength(0);
+    // All at once: this is the race, when the environment can carry it.
+    const results = await Promise.all(Array.from({ length: CLAIMANTS }, claim));
+
+    // Anything that never reached Postgres, again — one at a time.
+    const dropped = results.filter((r) => r.error !== null);
+    for (const failure of dropped) {
+      void failure;
+      const retry = await claim();
+      expect(
+        retry.error,
+        "a claim failed even sequentially, so the local stack is not serving",
+      ).toBeNull();
+    }
+
+    if (dropped.length > 0) {
+      // Not a failure, but worth seeing: it means the race was partly
+      // serialised by the transport rather than by the advisory lock.
+      console.warn(
+        `race: ${dropped.length} of ${CLAIMANTS} claims were dropped by the transport and retried`,
+      );
+    }
+
+    // The invariant, read from the database with the service role so RLS cannot
+    // hide a row: every claimant attempted, and exactly `cap` hold a slot.
+    const { count: holding, error: countError } = await admin
+      .from("ai_run_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspace!.id)
+      .neq("status", "refused");
+    expect(countError).toBeNull();
+    expect(holding, "the advisory lock let more than the cap through").toBe(RACE_CAP);
+
+    // And the cap demonstrably engaged rather than the claims quietly vanishing.
+    const { count: refused } = await admin
+      .from("ai_run_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspace!.id)
+      .eq("status", "refused");
+    // At least, not exactly: a request that timed out AFTER committing leaves a
+    // row the burst never saw acknowledged, and its retry adds a refusal on top.
+    expect(
+      refused,
+      "no claim was refused, so the cap never engaged",
+    ).toBeGreaterThanOrEqual(CLAIMANTS - RACE_CAP);
 
     await admin.from("workspaces").delete().eq("id", workspace!.id);
-  });
+  }, 120_000);
 });
 
 describeIfConfigured("approvals", () => {

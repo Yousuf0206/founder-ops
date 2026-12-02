@@ -72,25 +72,160 @@ if (missing.length > 0) {
 }
 
 /*
- * A URL that answers is the difference between a useful error here and a
- * thirty-second timeout inside beforeAll. `/auth/v1/health` needs no key.
+ * WAITS for the stack rather than probing it once.
+ *
+ * This was a single 5s fetch of `/auth/v1/health`, and it was not enough. Every
+ * flaky integration run in this project traced back to the same thing: the
+ * suite started seconds after `supabase start` or `supabase db reset`, when the
+ * gateway answers a health check but cannot yet carry ten parallel RPCs. The
+ * symptoms were `AuthRetryableFetchError: fetch failed` in `beforeAll` and the
+ * concurrency test in caps-and-approvals timing out at 30s — measured: 30
+ * parallel requests to a cold gateway returned 1 success and 29 timeouts, and
+ * the same 30 against a warm one returned 30 successes in 170ms.
+ *
+ * So readiness is two things, both required, polled until they hold:
+ *
+ *   - GoTrue answers `/auth/v1/health`, which is what creates test users
+ *   - PostgREST SERVES THIS PROJECT'S SCHEMA, not merely answers
+ *
+ * The second is the one that bit hardest. `supabase db reset` applies the
+ * migrations and then restarts the containers, so for a few seconds PostgREST
+ * is up and routing while its schema cache still predates the migrations. Every
+ * request for a known table comes back 404 `PGRST205 unknown relation`, and an
+ * RPC comes back `PGRST202 function not found in the schema cache`. Observed:
+ * all nine integration files failing at once, with
+ * `tests/helpers/supabase.ts` reporting "this is not this project's database"
+ * — because from the API's point of view, for those few seconds, it wasn't.
+ *
+ * So readiness asks for the table that guard asks for. Waiting here is better
+ * than a longer timeout inside the tests: a cold stack is not a slow test, it
+ * is a test that should not have started yet.
  */
-const health = await fetch(new URL("/auth/v1/health", env.API_URL), {
-  signal: AbortSignal.timeout(5000),
-}).catch((error) => error);
+/*
+ * Generous on purpose. Measured on this machine: after `supabase db reset`
+ * restarts the containers, the stack took 82.5 SECONDS before it could serve
+ * the admin API and this project's schema three times in a row — and then the
+ * whole suite passed 130/130. The previous gate opened after a single 5s probe,
+ * at about 1.5s, which is the entire reason the integration tests looked flaky.
+ *
+ * 82.5s against a 90s ceiling is too fine a margin, and the asymmetry is stark:
+ * waiting longer costs seconds on a cold stack and nothing at all on a warm one,
+ * while timing out early costs a full red suite that says nothing true.
+ */
+const READY_TIMEOUT_MS = 180_000;
 
-if (health instanceof Error) {
+/**
+ * Probes the endpoint the suites actually hit first.
+ *
+ * `/auth/v1/health` answering was not enough: it is served by GoTrue before
+ * GoTrue can do admin work, so the gate opened and then every `beforeAll` died
+ * creating its first user. This asks the admin API the same question
+ * `createUser` does, with the same key, so a pass means the next thing the
+ * tests do will work.
+ */
+async function adminApiServes() {
+  try {
+    const response = await fetch(
+      new URL("/auth/v1/admin/users?page=1&per_page=1", env.API_URL),
+      {
+        signal: AbortSignal.timeout(5000),
+        // No keep-alive reuse while probing: a socket opened against a gateway
+        // that was still starting is exactly the one that hangs later.
+        headers: {
+          connection: "close",
+          apikey: env.SERVICE_ROLE_KEY,
+          authorization: `Bearer ${env.SERVICE_ROLE_KEY}`,
+        },
+      },
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * True once PostgREST will answer for a table the migrations create.
+ *
+ * `growth_packs` deliberately matches the fingerprint
+ * `tests/helpers/supabase.ts` checks, so the gate waits for exactly what the
+ * guard demands. A 404 means the schema cache has not caught up (or the
+ * migrations really are absent, which the guard then reports properly); a 200
+ * or a 401 both mean the relation is known.
+ */
+async function schemaServed() {
+  try {
+    const response = await fetch(
+      new URL("/rest/v1/growth_packs?select=id&limit=1", env.API_URL),
+      {
+        signal: AbortSignal.timeout(5000),
+        headers: {
+          connection: "close",
+          apikey: env.ANON_KEY,
+          authorization: `Bearer ${env.ANON_KEY}`,
+        },
+      },
+    );
+    return response.status !== 404;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Three passes in a row, not one.
+ *
+ * Right after `supabase db reset` restarts the containers, this gateway answers
+ * intermittently — one probe succeeding says nothing about the next. Requiring
+ * consecutive passes, spaced out, is what distinguishes "up" from "settled",
+ * and it is the difference between a suite that starts too early and one that
+ * waits two more seconds.
+ */
+const REQUIRED_PASSES = 3;
+
+const startedWaiting = Date.now();
+let ready = false;
+let lastMissing = "";
+let passes = 0;
+
+while (Date.now() - startedWaiting < READY_TIMEOUT_MS) {
+  // Sequentially, not with Promise.all. Docker Desktop's port proxy on Windows
+  // has been measured dropping one of two SIMULTANEOUS connections to this
+  // gateway right after a container restart, which would make the readiness
+  // probe itself the flakiest thing in the run.
+  const admin = await adminApiServes();
+  const schema = admin && (await schemaServed());
+
+  if (admin && schema) {
+    passes += 1;
+    if (passes >= REQUIRED_PASSES) {
+      ready = true;
+      break;
+    }
+  } else {
+    // Any stumble starts the count again: the point is a settled stack.
+    passes = 0;
+    lastMissing = !admin ? "the auth admin API" : "this project's schema";
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 700));
+}
+
+if (!ready) {
   die([
-    `${env.API_URL} did not answer (${health.message}).`,
-    "The CLI believes the stack is up, but nothing is listening on that port.",
+    `${env.API_URL} is not serving after ${Math.round(READY_TIMEOUT_MS / 1000)}s (${lastMissing} not answering).`,
+    "The CLI believes the stack is up, but it is not carrying requests for this",
+    "project. If the schema never appears, the migrations may not have applied:",
+    "    npx supabase db reset",
     "Try:   npx supabase stop && npx supabase start",
   ]);
 }
-if (!health.ok) {
-  die([`${env.API_URL} answered ${health.status} on /auth/v1/health; the auth service is not ready.`]);
-}
 
-console.log(`with-local-supabase: using ${env.API_URL}`);
+const waited = Date.now() - startedWaiting;
+console.log(
+  `with-local-supabase: using ${env.API_URL}` +
+    (waited > 1500 ? ` (waited ${(waited / 1000).toFixed(1)}s for the stack)` : ""),
+);
 
 /*
  * Set directly on the child's environment. `tests/helpers/supabase.ts` loads
